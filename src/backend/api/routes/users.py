@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Response, HTTPException, WebSocket
-from backend.schemas import userInterfaces
+from src.backend.schemas import userInterfaces
 from ..deps import security, config
 from ...db.database import users_collection, contacts_collection
 import bcrypt

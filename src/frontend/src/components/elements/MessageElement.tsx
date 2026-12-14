@@ -7,13 +7,15 @@ interface MessageElementProps {
     imageLink: string,
     id: number,
     isChanged: number,
+    canBeChanged: boolean,
+    isHighlighted: boolean,
     onDeleteMessage: (messageID: number) => void,
     onChangeMessage: (messageID: number, newMessage: string) => void,
 }
 
 //onDeleteMessage, onChangeMessage
 
-const MessageELement = ({ message, username, imageLink, id, isChanged, onDeleteMessage, onChangeMessage }: MessageElementProps) => {
+const MessageELement = ({ message, username, imageLink, id, isChanged, canBeChanged, isHighlighted, onDeleteMessage, onChangeMessage }: MessageElementProps) => {
     const [showMoreOptions, setState] = useState(false);
     const [changeMessage, setChangeMessageState] = useState(false);
     const [fieldValue, setValue] = useState(message);
@@ -40,7 +42,7 @@ const MessageELement = ({ message, username, imageLink, id, isChanged, onDeleteM
         ? { backgroundImage: `url("${imageLink}")` }
         : { backgroundImage: "none" };
 
-    return <div className={"message-block " + (changeMessage ? "active" : "")}
+    return <div className={"message-block " + (changeMessage ? "active" : "") + (isHighlighted ? "highlighted" : "")}
         onMouseEnter={() => { setState(true) }} onMouseLeave={() => { setState(false) }}>
         <div className="image-holder" style={avatarStyle} />
         <div className="layout">
@@ -57,9 +59,13 @@ const MessageELement = ({ message, username, imageLink, id, isChanged, onDeleteM
                 <button className="additional-actions" onClick={() => { onDeleteMessage(id) }}>
                     <Trash2 fontSize={7} color="white" />
                 </button>
-                <button className="additional-actions" onClick={() => { setChangeMessageState(true); }}>
-                    <Pencil fontSize={7} color="white" />
-                </button>
+                {canBeChanged ?
+                    <button className="additional-actions" onClick={() => { setChangeMessageState(true); }}>
+                        <Pencil fontSize={7} color="white" />
+                    </button>
+                    :
+                    null
+                }
                 <button className="additional-actions">
                     <Smile fontSize={7} color="white" />
                 </button>

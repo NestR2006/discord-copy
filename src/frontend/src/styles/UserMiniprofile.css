@@ -118,14 +118,14 @@
     user-select: none;
 }
 
-.user-miniprofile #add-to-friends {
+.user-miniprofile #first-action {
     background-color: rgb(88, 101, 242);
 
     font-weight: 600;
     font-size: 13px;
 }
 
-.user-miniprofile #message,
+.user-miniprofile #second-action,
 .user-miniprofile #more-options {
     background-color: rgba(50, 50, 55);
 }

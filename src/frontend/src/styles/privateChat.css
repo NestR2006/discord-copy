@@ -1,3 +1,17 @@
+@keyframes glow_up {
+    0% {
+        background-color: transparent;
+    }
+
+    50% {
+        background-color: #29292d;
+    }
+
+    100% {
+        background-color: transparent;
+    }
+}
+
 .private-chat {
     display: flex;
     flex-direction: column;
@@ -22,9 +36,30 @@
     background-color: #1a1a1e;
 }
 
+.tooltip {
+    position: relative;
+}
+
+.tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+
+    background: #333;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+
+    z-index: 1000;
+    pointer-events: none;
+}
+
 .messages-layout {
     width: 100%;
-    height: calc(100dvh - 50px);
+    height: calc(100dvh - var(--header-part-size));
 
     display: flex;
     flex-direction: column;
@@ -152,6 +187,8 @@
 
 .control-button {
     cursor: pointer;
+
+    position: relative;
 }
 
 .chat-header input {
@@ -192,6 +229,12 @@
 
 .message-block.active {
     background-color: #29292d;
+}
+
+.message-block.highlighted {
+    animation-duration: 1s;
+    animation-name: glow_up;
+    animation-fill-mode: none;
 }
 
 .message-block:hover {
@@ -329,4 +372,27 @@
     background-color: #29292d;
 
     margin: 10px auto 0 auto;
+}
+
+.search-result-message-block .go-to-message {
+    position: absolute;
+
+    top: 0px;
+    bottom: auto;
+    right: 0px;
+    left: auto;
+
+    width: 40%;
+    height: 35%;
+
+    font-size: 12px;
+
+    background-color: rgb(29, 29, 29);
+
+    cursor: pointer;
+
+    border: none;
+    outline: none;
+
+    color: white;
 }

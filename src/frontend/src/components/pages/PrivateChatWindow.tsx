@@ -5,6 +5,7 @@ import { Plus, Gift, Sticker, Smile, Grid3x3 } from "lucide-react";
 import ChatHeader from "../elements/ChatHeader";
 import MessageELement from "../elements/MessageElement";
 import MessageSearchResultElement from "../elements/MessagesSearchResultElement";
+import CallWidget from "../elements/CallWidget";
 
 import { useRef, useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
@@ -15,17 +16,21 @@ import type { ChatHistoryResponse, Message } from "../../types";
 interface PrivateChatWindowProps {
     username: string,
     profilePictureLink: string,
-    onShowUserMiniprofile: (username: string) => void;
+    onShowUserMiniprofile: (recieverUsername: string) => void,
+    onSendMessage: (recieverUsername: string) => void,
 }
 
-const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile }: PrivateChatWindowProps) => {
+const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile, onSendMessage }: PrivateChatWindowProps) => {
     const [text, setText] = useState("");
     const { recieverParamUsername } = useParams();
     const [recieverProfilePictureLink, setRecieverProfilePictureLink] = useState("");
     const [privateChatMessages, setPrivateChatMessages] = useState<Message[]>([]);
+    const [callingState, setCallingState] = useState(false);
 
     const [searchMessagesState, setSearchMessagesState] = useState(false);
     const [searchResult, setSearchResult] = useState<Message[]>([])
+    const [highlightedMessageID, setMessage] = useState<number | null>()
+
 
     const recieverUsername: string = recieverParamUsername!.toString();
 
@@ -98,6 +103,7 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
             setPrivateChatMessages((prev) => {
                 return [...prev, { id: new_messageID, from: username, message: message, is_changed: 0 }];
             });
+            onSendMessage(recieverUsername);
         }
     }
 
@@ -145,16 +151,15 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
             credentials: "include",
             body: JSON.stringify(buf),
         });
-
-        console.log(messageID, newMessage);
     }
 
-    const seachMessageHandler = (searchArgument: string) => {
+    const searchMessageHandler = (searchArgument: string) => {
+        if (searchArgument == "") return;
         let buf: Message[] = [];
 
-        privateChatMessages.map((message) => {
-            if (message.message.includes(searchArgument, 0)) {
-                buf.push(message)
+        privateChatMessages.map((messageElement) => {
+            if (messageElement.message.includes(searchArgument, 0)) {
+                buf.push(messageElement)
             }
         })
 
@@ -162,12 +167,23 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
         setSearchMessagesState(true);
     }
 
-    return <section className="private-chat">
-        <ChatHeader username={recieverUsername!}
-            profilePicture={recieverProfilePictureLink}
-            onSearchMessage={seachMessageHandler}
-            onCloseSearch={() => { setSearchMessagesState(false) }}
-            onShowUserMiniprofile={onShowUserMiniprofile} />
+    const searchResultSelectedHandler = (messageID: number) => {
+        setMessage(messageID)
+    }
+
+    return <section className="private-chat" style={{ "--header-part-size": (callingState ? "150px" : "50px") } as React.CSSProperties}>
+        {callingState ?
+            <CallWidget
+                senderProfilePicture={profilePictureLink}
+                recieverProfilePicture={recieverProfilePictureLink} />
+            :
+            <ChatHeader username={recieverUsername!}
+                profilePicture={recieverProfilePictureLink}
+                onSearchMessage={searchMessageHandler}
+                onCloseSearch={() => { setSearchMessagesState(false) }}
+                onShowUserMiniprofile={onShowUserMiniprofile}
+                onVoiceCallClicked={() => setCallingState(!callingState)} />
+        }
         <div className="chat-layout">
             <div className="messages-layout">
                 <div className="messages-container">
@@ -177,8 +193,10 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
                             message={message.message}
                             imageLink={username == message.from ? profilePictureLink : recieverProfilePictureLink}
                             isChanged={message.is_changed}
+                            canBeChanged={message.from == username}
                             onDeleteMessage={deleteMessageHandler}
-                            onChangeMessage={changeMessageHandler} />
+                            onChangeMessage={changeMessageHandler}
+                            isHighlighted={message.id == highlightedMessageID} />
                     })}
                 </div>
                 <div className="message-input-field" ref={parentRef}>
@@ -204,7 +222,8 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
                                 id={message.id}
                                 message={message.message}
                                 imageLink={username == message.from ? profilePictureLink : recieverProfilePictureLink}
-                                isChanged={message.is_changed} />
+                                isChanged={message.is_changed}
+                                onSearchResultSelected={searchResultSelectedHandler} />
                         })}
                     </div>
                 </div>

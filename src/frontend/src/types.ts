@@ -72,3 +72,9 @@ export interface PrivateChatProps{
 export interface ChatHistoryResponse {
     chatHistory: Message[];
 }
+
+export type SignalMessage =
+  | { type: 'offer'; sdp: RTCSessionDescriptionInit }
+  | { type: 'answer'; sdp: RTCSessionDescriptionInit }
+  | { type: 'candidate'; candidate: RTCIceCandidateInit }
+  | { type: 'hangup' };

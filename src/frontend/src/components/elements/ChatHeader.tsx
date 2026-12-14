@@ -1,4 +1,4 @@
-import { Phone, Video, Pin, UserPlus, Users, X } from "lucide-react";
+import { Phone, Video, Pin, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 
 interface chatHeaderProps {
@@ -7,9 +7,10 @@ interface chatHeaderProps {
     onSearchMessage: (argument: string) => void,
     onCloseSearch: () => void,
     onShowUserMiniprofile: (username: string) => void,
+    onVoiceCallClicked: () => void,
 }
 
-const СhatHeader = ({ username, profilePicture, onSearchMessage, onCloseSearch, onShowUserMiniprofile }: chatHeaderProps) => {
+const СhatHeader = ({ username, profilePicture, onSearchMessage, onCloseSearch, onShowUserMiniprofile, onVoiceCallClicked }: chatHeaderProps) => {
     const [messageSearchState, setSearchState] = useState(false);
 
     const avatarStyle = profilePicture
@@ -29,11 +30,18 @@ const СhatHeader = ({ username, profilePicture, onSearchMessage, onCloseSearch,
             <div className="image-holder" style={avatarStyle} />
             <div className="label" onClick={() => { onShowUserMiniprofile(username); }}>{username}</div>
             <div className="control-buttons-and-search">
-                <Phone size={20} className="control-button" />
-                <Video size={20} className="control-button" />
-                <Pin size={20} className="control-button" />
-                <UserPlus size={20} className="control-button" />
-                <Users size={20} className="control-button" />
+                <span className="tooltip" data-tooltip="Voice Call">
+                    <Phone size={20} className="control-button" id="voice-call" onClick={onVoiceCallClicked} />
+                </span>
+                <span className="tooltip" data-tooltip="Video Call">
+                    <Video size={20} className="control-button" id="video-call" />
+                </span>
+                <span className="tooltip" data-tooltip="Pinned Messages">
+                    <Pin size={20} className="control-button" id="pinned-messages" />
+                </span>
+                <span className="tooltip" data-tooltip="Add to Chat">
+                    <UserPlus size={20} className="control-button" />
+                </span>
                 <input type="text" placeholder={`Искать "${username}"`} className="search-field" onKeyDown={searchMessageHandler} />
                 {messageSearchState ?
                     <button className="close-search"

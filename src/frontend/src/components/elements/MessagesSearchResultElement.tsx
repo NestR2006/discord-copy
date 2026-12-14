@@ -6,12 +6,11 @@ interface MessageElementProps {
     imageLink: string,
     id: number,
     isChanged: number,
+    onSearchResultSelected: (messageID: number) => void,
 }
 
-const MessageSearchResultElement = ({ message, username, imageLink, id, isChanged }: MessageElementProps) => {
+const MessageSearchResultElement = ({ message, username, imageLink, id, isChanged, onSearchResultSelected }: MessageElementProps) => {
     const [showMoreOptions, setState] = useState(false);
-
-    console.log(id);
 
     const avatarStyle = imageLink
         ? { backgroundImage: `url("${imageLink}")` }
@@ -28,6 +27,7 @@ const MessageSearchResultElement = ({ message, username, imageLink, id, isChange
         </div>
         {showMoreOptions ?
             <div className="more-options">
+                <button className="go-to-message" onClick={() => onSearchResultSelected(id)}>Go to message</button>
             </div>
             :
             <></>

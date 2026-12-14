@@ -1,4 +1,4 @@
-import { X, MoreHorizontal, MessageCircle } from "lucide-react";
+import { X, MoreHorizontal, MessageCircle, UserCheck2Icon } from "lucide-react";
 
 import "../../styles/UserMiniprofile.css"
 import { useQuery } from "@tanstack/react-query";
@@ -33,11 +33,12 @@ const UserMiniprofile = ({ username, onClose }: UserMiniprofileProps) => {
 
     useEffect(() => {
         if (isSuccess) {
+            console.log(data);
             setUserInfo({
                 registrationDate: data.registrationDate,
                 bannerColor: data.bannerColor,
                 profilePicture: data.profilePicture,
-                isUsersFriend: false,
+                isUsersFriend: data.friendsState,
             })
         }
         else return;
@@ -52,13 +53,30 @@ const UserMiniprofile = ({ username, onClose }: UserMiniprofileProps) => {
             <div className="image-holder" style={{ backgroundImage: `url(${userInfo.profilePicture})` }} />
             <p className="nickname-label">{username}</p>
             <div className="buttons-label">
-                <button className="action" id="add-to-friends">Добавить в друзья</button>
-                <button className="action" id="message" onClick={() => {
-                    navigate(`/contacts/${username}`)
-                    onClose();
-                }}>
-                    <MessageCircle fontSize={4} />
-                </button>
+                {userInfo.isUsersFriend ?
+                    <>
+                        <button className="action" id="first-action"
+                            onClick={() => {
+                                navigate(`/contacts/${username}`)
+                                onClose();
+                            }}>
+                            Message
+                        </button>
+                        <button className="action" id="second-action">
+                            <UserCheck2Icon fontSize={4} />
+                        </button>
+                    </>
+                    :
+                    <>
+                        <button className="action" id="add-to-friends">Add to friends</button>
+                        <button className="action" id="second-action" onClick={() => {
+                            navigate(`/contacts/${username}`)
+                            onClose();
+                        }}>
+                            <MessageCircle fontSize={4} />
+                        </button>
+                    </>
+                }
                 <button className="action" id="more-options">
                     <MoreHorizontal fontSize={4} />
                 </button>
