@@ -10,14 +10,14 @@ interface LoginForm {
     password: string
 }
 
-const LoginForm = ({onShowRegistrationForm, onSuccessfulLogin} : LoginFormProps) => {
+const LoginForm = ({ onShowRegistrationForm, onSuccessfulLogin }: LoginFormProps) => {
 
     const emailRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
 
     const loginMutation = useMutation({
         mutationFn: async (form: LoginForm) => {
-            const response = await fetch("/users/login", {
+            const response = await fetch("/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -44,15 +44,15 @@ const LoginForm = ({onShowRegistrationForm, onSuccessfulLogin} : LoginFormProps)
     return <>
         <h2>Login</h2>
         <form action="" onSubmit={submitHandler}>
-            <input type="email" placeholder="Email" ref={emailRef}/>
-            <input type="password" placeholder="Password" ref={passwordRef}/>
+            <input type="email" placeholder="Email" ref={emailRef} />
+            <input type="password" placeholder="Password" ref={passwordRef} />
             <button>Авторизация</button>
         </form>
         <p>Don't have an account? <a href="#" onClick={(e) => {
             e.preventDefault();
             onShowRegistrationForm();
         }}>Create one</a></p>
-    </> 
+    </>
 }
 
 export default LoginForm;

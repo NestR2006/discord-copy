@@ -51,6 +51,7 @@ function App() {
       method: "POST",
       credentials: "include",
     })
+    queryClient.invalidateQueries({ queryKey: ["chatsList"] })
   }
 
   const queryClient = useQueryClient();
@@ -75,8 +76,10 @@ function App() {
     messages_transport.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
-      if (!privateChats.some((chat) => { chat.username == data.from })) {
-        addNewChat(data.from);
+      console.log(data);
+
+      if (!privateChats.some((chat) => chat.username === data.from)) {
+        addNewChat(data.from)
       }
 
       queryClient.setQueryData(

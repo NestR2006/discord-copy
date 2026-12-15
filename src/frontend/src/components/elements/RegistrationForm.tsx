@@ -22,7 +22,7 @@ const RegistrationForm = ({ onShowLoginForm }: RegistrationFormProps) => {
                 password: firstPasswordRef.current!.value
             }
 
-            const response = await fetch("/users/registration", {
+            const response = await fetch("/auth/registration", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

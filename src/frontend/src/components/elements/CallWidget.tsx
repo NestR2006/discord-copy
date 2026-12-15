@@ -17,10 +17,11 @@ const CallWidget = ({ senderProfilePicture, recieverProfilePicture }: CallWidget
     const wsRef = useRef<WebSocket | null>(null);
     const pcRef = useRef<RTCPeerConnection | null>(null);
     const localStreamRef = useRef<MediaStream | null>(null);
-    const pendingRef = useRef<RTCIceCandidateInit[]>([]);
+    // const pendingRef = useRef<RTCIceCandidateInit[]>([]);
 
     useEffect(() => {
         wsRef.current = new WebSocket('ws://localhost:8080');
+        makeCall();
     }, [])
 
     const makeCall = async () => {

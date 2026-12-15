@@ -6,6 +6,8 @@ from uuid import uuid4
 
 router = APIRouter(prefix="/chats", tags=["chats"])
 
+notifications = ["MessageChanged", "MessageDeleted", "NewChat", "NewMessage"]
+
 @router.post("/create-chat")
 async def create_chat(username: str, token= Depends(security.access_token_required)):
     founded_user = await users_collection.find_one({"username" : username})
