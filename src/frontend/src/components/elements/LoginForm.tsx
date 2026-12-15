@@ -46,7 +46,7 @@ const LoginForm = ({ onShowRegistrationForm, onSuccessfulLogin }: LoginFormProps
         <form action="" onSubmit={submitHandler}>
             <input type="email" placeholder="Email" ref={emailRef} />
             <input type="password" placeholder="Password" ref={passwordRef} />
-            <button>Авторизация</button>
+            <button>Login</button>
         </form>
         <p>Don't have an account? <a href="#" onClick={(e) => {
             e.preventDefault();

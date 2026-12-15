@@ -48,7 +48,7 @@ const RegistrationForm = ({ onShowLoginForm }: RegistrationFormProps) => {
             <input type="text" placeholder="Username" ref={usernameRef} />
             <input type="password" placeholder="Password" ref={firstPasswordRef} />
             <input type="password" placeholder="Password" ref={secondPasswordRef} />
-            <button>Регмстрация</button>
+            <button>Create</button>
         </form>
         <p>Already have an account? <a href="#" onClick={(e) => {
             e.preventDefault();

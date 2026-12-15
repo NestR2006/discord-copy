@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import WebSocket
+from collections import defaultdict
 
 env_path = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=env_path)
@@ -18,5 +19,6 @@ security = AuthX(config=config)
 
 messages_transport: dict[str, WebSocket] = {}
 notifications: dict[str, WebSocket] = {}
+rooms: dict[str, dict[str, WebSocket]] = defaultdict(dict)
 
 notificationsDatabase: dict[str, str] = {}

@@ -6,8 +6,6 @@ from uuid import uuid4
 
 router = APIRouter(prefix="/chats", tags=["chats"])
 
-notifications = ["MessageChanged", "MessageDeleted", "NewChat", "NewMessage"]
-
 @router.post("/create-chat")
 async def create_chat(username: str, token= Depends(security.access_token_required)):
     founded_user = await users_collection.find_one({"username" : username})
@@ -65,6 +63,7 @@ async def send_message(message: Message, token = Depends(security.access_token_r
         await privateChats_collection.insert_one(
             {"participants": participants, 
              "messages": [{"id" : message_id, "message": message.message, "from" : token.sub, "is_changed": 0}]})
+        
     else:
         await privateChats_collection.update_one(
             {"participants": participants}, 

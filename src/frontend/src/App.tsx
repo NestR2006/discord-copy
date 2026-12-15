@@ -76,12 +76,6 @@ function App() {
     messages_transport.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
-      console.log(data);
-
-      if (!privateChats.some((chat) => chat.username === data.from)) {
-        addNewChat(data.from)
-      }
-
       queryClient.setQueryData(
         ["chatHistory", data.from],
         (oldData: ChatHistoryResponse) => {
