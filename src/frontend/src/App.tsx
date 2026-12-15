@@ -63,7 +63,7 @@ function App() {
     const wsHost = window.location.hostname;
     const wsPort = "8000";
 
-    const contactsNotification = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/contacts/contacts-notification`);
+    const contactsNotification = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/websocket/contacts-notification`);
     contactsNotification.onmessage = (e) => {
       const data: requestData = JSON.parse(e.data)
       addRequest((prev) => {
@@ -72,7 +72,7 @@ function App() {
 
     };
 
-    const messages_transport = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/chats/transport-message`)
+    const messages_transport = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/websocket/transport-message`)
     messages_transport.onmessage = (event) => {
       const data = JSON.parse(event.data);
 

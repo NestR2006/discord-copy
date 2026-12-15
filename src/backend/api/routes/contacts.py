@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
-from ..deps import security, config, notifications, notificationsDatabase
+from ..deps import security, notifications, notificationsDatabase
 from ...db.database import contacts_collection, users_collection
-
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -58,29 +57,6 @@ async def get_contacts(token= Depends(security.access_token_required)):
         user = await users_collection.find_one({"username" : friend})
         resultArray.append({"username" : friend, "profilePicture" : user["profilePicture"]})
     return {"friends" : resultArray}
-
-@router.websocket("/contacts-notification")
-async def send_notification(websocket: WebSocket):
-    token = websocket.cookies.get(config.JWT_ACCESS_COOKIE_NAME)
-    if not token:
-        await websocket.close(code=1008)
-        return
-    
-    payload = security._decode_token(token)
-    
-    user = await users_collection.find_one({"username": payload.sub})
-    if not user:
-        await websocket.close(code=401)
-        return
-    
-    await websocket.accept()
-    notifications[user["username"]] = websocket
-    
-    try:
-        while True:
-            await websocket.receive_text()
-    except WebSocketDisconnect:
-        del notifications[user["username"]]
     
 @router.post("/accept-request")
 async def accept_friend_request(senderUsername : str ,token = Depends(security.access_token_required)):

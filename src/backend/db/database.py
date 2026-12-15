@@ -10,6 +10,6 @@ client = motor.motor_asyncio.AsyncIOMotorClient(os.getenv("DATABASE"))
 db = client["database"]
 
 users_collection = db["users"]
-chats_collection = db["chats"]
 contacts_collection = db["contacts"]
 chatsHistory_collection = db["chatsHistory"]
+privateChats_collection = db["privateChats"]

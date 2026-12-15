@@ -2,7 +2,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 import uuid
 from collections import defaultdict
 
-router = APIRouter(prefix="/call", tags="/call")
+router = APIRouter(prefix="/call", tags=["/call"])
 
 rooms: dict[str, dict[str, WebSocket]] = defaultdict(dict)
 

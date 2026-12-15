@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Response, HTTPException
 from backend.schemas import userInterfaces
 from ..deps import security, config
-from ...db.database import users_collection, contacts_collection
+from ...db.database import users_collection
 import bcrypt
 from datetime import datetime
 
-router = APIRouter(prefix="/auth", tags="auth")
+router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def get_hash_password(password: str):
