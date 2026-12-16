@@ -79,6 +79,22 @@ function App() {
     );
   }
 
+  const changeMessageHandler = (messageID: number, from: string, newMessage: string) => {
+    queryClient.setQueryData(
+      ["chatHistory", from],
+      (oldData: ChatHistoryResponse) => {
+        return {
+          ...oldData,
+          chatHistory: oldData.chatHistory.map(
+            (msg) => msg.id === messageID
+              ? { ...msg, message: newMessage, is_changed: 1 }
+              : msg
+          )
+        };
+      }
+    );
+  }
+
   useEffect(() => {
     if (!userIsLoggined) return;
 
@@ -90,12 +106,12 @@ function App() {
     serverSideEvent.onmessage = (e) => {
       const eventInfo = JSON.parse(e.data);
       const messageInfo = eventInfo.data ? eventInfo.data : undefined;
-      // events = ["MessageChanged", "MessageDeleted", "NewMessage", "NewChat", "FriendRequest"]
       switch (eventInfo.type) {
         case "MessageChanged":
+          changeMessageHandler(messageInfo.messageID, messageInfo.from, messageInfo.new_message);
           break;
         case "MessageDeleted":
-          deleteMessageHandler(messageInfo.messageID, messageInfo.from)
+          deleteMessageHandler(messageInfo.messageID, messageInfo.from);
           break;
         case "NewMessage":
           addNewMessage(messageInfo.from, messageInfo.message, messageInfo.id);

@@ -102,6 +102,18 @@ async def change_message(data: ChangeMessageSchema, token=Depends(security.acces
         {"$set": {"messages.$.message": data.new_message, "messages.$.is_changed": 1}}
     )
 
+    user_socket = events_recievers.get(data.co_owner)
+    
+    if(user_socket):
+        await user_socket.send_json({
+            "type": "MessageChanged",
+            "data": {
+                "messageID" : data.message_id,
+                "new_message" : data.new_message,
+                "from" : token.sub,
+            }
+        })
+    
     return {"status": "ok"}
 
 @router.delete("/delete-message")
