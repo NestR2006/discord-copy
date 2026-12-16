@@ -1,12 +1,10 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from ..deps import security, config, messages_transport
 from uuid import uuid4
-from ..deps import security, notifications, messages_transport, notifications, rooms
+from ..deps import security, notifications, messages_transport, notifications, rooms, events_recievers
 from ...db.database import users_collection
 
 router = APIRouter(prefix="/websocket", tags=[])
-
-events = ["MessageChanged", "MessageDeleted", "NewMessage", "NewChat", "FriendRequest"]
 
 @router.websocket("/transport-message")
 async def transport_message(websocket: WebSocket):
@@ -97,10 +95,10 @@ async def send_event(websocket: WebSocket):
         return
         
     await websocket.accept()
-    notifications[user["username"]] = websocket
+    events_recievers[user["username"]] = websocket
         
     try:
         while True:
             await websocket.receive_text()
     except WebSocketDisconnect:
-        del notifications[user["username"]]
+        del events_recievers[user["username"]]

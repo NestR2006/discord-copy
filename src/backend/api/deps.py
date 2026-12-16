@@ -20,5 +20,7 @@ security = AuthX(config=config)
 messages_transport: dict[str, WebSocket] = {}
 notifications: dict[str, WebSocket] = {}
 rooms: dict[str, dict[str, WebSocket]] = defaultdict(dict)
-
 notificationsDatabase: dict[str, str] = {}
+
+events_recievers: dict[str, WebSocket] = {}
+events = ["MessageChanged", "MessageDeleted", "NewMessage", "NewChat", "FriendRequest"]

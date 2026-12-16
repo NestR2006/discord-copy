@@ -1,5 +1,5 @@
 import { Pencil, Smile, Trash2 } from "lucide-react";
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 interface MessageElementProps {
     message: string,
@@ -13,8 +13,6 @@ interface MessageElementProps {
     onChangeMessage: (messageID: number, newMessage: string) => void,
 }
 
-//onDeleteMessage, onChangeMessage
-
 const MessageELement = ({ message, username, imageLink, id, isChanged, canBeChanged, isHighlighted, onDeleteMessage, onChangeMessage }: MessageElementProps) => {
     const [showMoreOptions, setState] = useState(false);
     const [changeMessage, setChangeMessageState] = useState(false);
@@ -24,6 +22,10 @@ const MessageELement = ({ message, username, imageLink, id, isChanged, canBeChan
     const changeValueHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
         setValue(e.target.value);
     }
+
+    useEffect(() => {
+        setValue(message);
+    }, [message]);
 
     const changeMessageHandler = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key == "Enter") {
@@ -42,8 +44,11 @@ const MessageELement = ({ message, username, imageLink, id, isChanged, canBeChan
         ? { backgroundImage: `url("${imageLink}")` }
         : { backgroundImage: "none" };
 
+
     return <div className={"message-block " + (changeMessage ? "active" : "") + (isHighlighted ? "highlighted" : "")}
-        onMouseEnter={() => { setState(true) }} onMouseLeave={() => { setState(false) }}>
+        onMouseEnter={() => { setState(true) }}
+        onMouseLeave={() => { setState(false) }}
+        key={id}>
         <div className="image-holder" style={avatarStyle} />
         <div className="layout">
             <p className="user-name">{username}</p>
@@ -56,7 +61,9 @@ const MessageELement = ({ message, username, imageLink, id, isChanged, canBeChan
         </div>
         {showMoreOptions && !changeMessage ?
             <div className="more-options">
-                <button className="additional-actions" onClick={() => { onDeleteMessage(id) }}>
+                <button className="additional-actions" onClick={() => {
+                    onDeleteMessage(id)
+                }}>
                     <Trash2 fontSize={7} color="white" />
                 </button>
                 {canBeChanged ?

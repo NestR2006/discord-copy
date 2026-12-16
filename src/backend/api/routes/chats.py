@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
-from ..deps import security, config, messages_transport
-from ...db.database import users_collection, chatsHistory_collection, privateChats_collection
+from ..deps import security, events, events_recievers
+from ...db.database import users_collection, privateChats_collection
 from ...schemas.messagesSchemas import Message, DeleteMessageSchema, ChangeMessageSchema
 from uuid import uuid4
 
@@ -45,7 +45,7 @@ async def get_chats(token= Depends(security.access_token_required)):
 
 @router.post("/send-message")
 async def send_message(message: Message, token = Depends(security.access_token_required)):
-    recieverSocket = messages_transport.get(message.reciever)
+    recieverSocket = events_recievers.get(message.reciever)
     
     participants = sorted([token.sub, message.reciever])
     
@@ -53,9 +53,13 @@ async def send_message(message: Message, token = Depends(security.access_token_r
     
     if recieverSocket:
         await recieverSocket.send_json({
-                "message" : message.message,
-                "from" : token.sub,
-                "when" : message.date
+                "type" : events[2],
+                "data": {
+                    "from" : token.sub,
+                    "when" : message.date,
+                    "message" : message.message,
+                    "id" : message_id,
+                }
         })
     
     usersChatHistory = await privateChats_collection.find_one({"participants" : participants})
@@ -77,8 +81,8 @@ def delete_chat(token= Depends(security.access_token_required)):
     return {"status" : "ok"}
 
 @router.get("/chat-history")
-async def get_chat_history(second_participants : str, token= Depends(security.access_token_required)):
-    sorted_participants = sorted([second_participants, token.sub])
+async def get_chat_history(second_participant : str, token= Depends(security.access_token_required)):
+    sorted_participants = sorted([second_participant, token.sub])
     
     chat_history = await privateChats_collection.find_one({"participants" : sorted_participants})
     
@@ -107,5 +111,14 @@ async def delete_message(data : DeleteMessageSchema, token= Depends(security.acc
     await privateChats_collection.update_one({"participants" : participant_list},
                                       {"$pull" : {"messages" : {"id" : data.message_id}}})
     
+    user_socket = events_recievers.get(data.co_owner)
+    if user_socket:
+        await user_socket.send_json({
+                "type" : "MessageDeleted",
+                "data" : {
+                    "messageID" : data.message_id,
+                    "from" : token.sub,
+                }
+        })
     return {"status" : "ok"}
 

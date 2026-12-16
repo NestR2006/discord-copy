@@ -17,14 +17,12 @@ interface PrivateChatWindowProps {
     username: string,
     profilePictureLink: string,
     onShowUserMiniprofile: (recieverUsername: string) => void,
-    onSendMessage: (recieverUsername: string) => void,
 }
 
-const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile, onSendMessage }: PrivateChatWindowProps) => {
+const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile }: PrivateChatWindowProps) => {
     const [text, setText] = useState("");
     const { recieverParamUsername } = useParams();
     const [recieverProfilePictureLink, setRecieverProfilePictureLink] = useState("");
-    const [privateChatMessages, setPrivateChatMessages] = useState<Message[]>([]);
     const [callingState, setCallingState] = useState(false);
 
     const [searchMessagesState, setSearchMessagesState] = useState(false);
@@ -44,16 +42,15 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
 
     useEffect(() => {
         setUserProfilePicture(recieverUsername);
-        setPrivateChatMessages([]);
     }, [recieverUsername]);
 
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
     const parentRef = useRef<HTMLDivElement>(null);
 
-    const { data, isSuccess } = useQuery({
+    const { data } = useQuery({
         queryKey: ["chatHistory", recieverUsername],
         queryFn: async () => {
-            const response = await fetch(`/chats/chat-history?second_participants=${recieverParamUsername}`, {
+            const response = await fetch(`/chats/chat-history?second_participant=${recieverParamUsername}`, {
                 method: "GET",
                 credentials: "include",
             })
@@ -62,11 +59,7 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
         }
     })
 
-    useEffect(() => {
-        if (isSuccess) {
-            setPrivateChatMessages(data.chatHistory);
-        }
-    }, [isSuccess, data]);
+    const privateChatMessages: Message[] = data?.chatHistory ?? [];
 
     const TextAreaHandler = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         setText(e.target.value);
@@ -100,10 +93,24 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
             const data = await response.json();
             const new_messageID = data.ID;
 
-            setPrivateChatMessages((prev) => {
-                return [...prev, { id: new_messageID, from: username, message: message, is_changed: 0 }];
-            });
-            onSendMessage(recieverUsername);
+            queryClient.setQueryData(
+                ["chatHistory", recieverUsername],
+                (oldData: ChatHistoryResponse | undefined) => {
+                    if (!oldData) return oldData;
+                    return {
+                        ...oldData,
+                        chatHistory: [
+                            ...oldData.chatHistory,
+                            {
+                                id: new_messageID,
+                                from: username,
+                                message: message,
+                                is_changed: 0
+                            }
+                        ]
+                    };
+                }
+            );
         }
     }
 
@@ -129,10 +136,11 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
                     return {
                         ...oldData,
                         chatHistory: oldData.chatHistory.filter(
-                            (message) => message.id !== messageID
+                            (msg) => msg.id !== messageID
                         )
                     };
-                })
+                }
+            );
         }
     }
 

@@ -46,15 +46,38 @@ function App() {
     }
   })
 
-  const addNewChat = async (username: string) => {
-    await fetch(`/chats/create-chat?username=${username}`, {
-      method: "POST",
-      credentials: "include",
-    })
-    queryClient.invalidateQueries({ queryKey: ["chatsList"] })
+  const queryClient = useQueryClient();
+
+  const addNewMessage = (from: string, message: string, id: number) => {
+    queryClient.setQueryData(
+      ["chatHistory", from],
+      (oldData: ChatHistoryResponse) => {
+        const newData = {
+          ...oldData,
+          chatHistory: [
+            ...oldData.chatHistory,
+            { from: from, message: message, id: id }
+          ]
+        };
+
+        return newData;
+      }
+    );
   }
 
-  const queryClient = useQueryClient();
+  const deleteMessageHandler = (messageID: number, from: string) => {
+    queryClient.setQueryData(
+      ["chatHistory", from],
+      (oldData: ChatHistoryResponse) => {
+        return {
+          ...oldData,
+          chatHistory: oldData.chatHistory.filter(
+            (msg) => msg.id !== messageID
+          )
+        };
+      }
+    );
+  }
 
   useEffect(() => {
     if (!userIsLoggined) return;
@@ -63,33 +86,29 @@ function App() {
     const wsHost = window.location.hostname;
     const wsPort = "8000";
 
-    const contactsNotification = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/websocket/contacts-notification`);
-    contactsNotification.onmessage = (e) => {
-      const data: requestData = JSON.parse(e.data)
-      addRequest((prev) => {
-        return [...prev, data]
-      })
-
-    };
-
-    const messages_transport = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/websocket/transport-message`)
-    messages_transport.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-
-      queryClient.setQueryData(
-        ["chatHistory", data.from],
-        (oldData: ChatHistoryResponse) => {
-          const newData = {
-            ...oldData,
-            chatHistory: [
-              ...oldData.chatHistory,
-              { from: data.from, message: data.message }
-            ]
-          };
-
-          return newData;
-        }
-      );
+    const serverSideEvent = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/websocket/event`);
+    serverSideEvent.onmessage = (e) => {
+      const eventInfo = JSON.parse(e.data);
+      const messageInfo = eventInfo.data ? eventInfo.data : undefined;
+      // events = ["MessageChanged", "MessageDeleted", "NewMessage", "NewChat", "FriendRequest"]
+      switch (eventInfo.type) {
+        case "MessageChanged":
+          break;
+        case "MessageDeleted":
+          deleteMessageHandler(messageInfo.messageID, messageInfo.from)
+          break;
+        case "NewMessage":
+          addNewMessage(messageInfo.from, messageInfo.message, messageInfo.id);
+          break;
+        case "NewChat":
+          queryClient.invalidateQueries({ queryKey: ["chatsList"] })
+          break;
+        case "FriendRequest":
+          addRequest((prev) => {
+            return [...prev, eventInfo.data]
+          })
+          break;
+      }
     };
 
     chatsListMutation.mutate();
@@ -122,12 +141,6 @@ function App() {
     });
   }
 
-  const addNewChatHandler = (recieverUsername: string) => {
-    if (!privateChats.some((chat) => chat.username == recieverUsername)) {
-      addNewChat(recieverUsername);
-    }
-  }
-
   return (
     <section id="App">
       {miniprofileShowingStateAndInfo.state ?
@@ -148,7 +161,7 @@ function App() {
           <Route path='/group-chats/group:groupId' element={null} />
           <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
             <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />
-            <Route path=':recieverParamUsername' element={<PrivateChatWindow username={data?.username} profilePictureLink={data?.profilePicture} onShowUserMiniprofile={showUserMiniprofileHandler} onSendMessage={addNewChatHandler} />} />
+            <Route path=':recieverParamUsername' element={<PrivateChatWindow username={data?.username} profilePictureLink={data?.profilePicture} onShowUserMiniprofile={showUserMiniprofileHandler} />} />
             <Route path="friends" element={<FriendsPage friendsRequestsAvailable={friendsRequests.length != 0} />}>
               <Route index element={<FriendsList />} />
               <Route path="add-friend" element={<AddFriendPage />} />
