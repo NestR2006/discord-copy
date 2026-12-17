@@ -2,7 +2,11 @@ import "./App.css"
 
 import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+
+import { usePrivateChatsList } from "./hooks/usePrivateChatsList";
+import { usePrivateChat } from "./hooks/usePrivateChat";
+import { useFriendRequests } from "./hooks/useFriendRequests";
 
 import Layout from './components/elements/Layout';
 import PrivateMessagesPage from './components/pages/PrivateMessagesPage';
@@ -13,15 +17,13 @@ import FriendsList from "./components/elements/FriendsList";
 import FriendsRequests from "./components/pages/FriendsRequests";
 import UserMiniprofile from "./components/elements/UserMiniprofile";
 
-import type { requestData, PrivateChatProps, ChatHistoryResponse } from "./types";
-
 function App() {
   const [userIsLoggined, setAuthState] = useState(false);
-  const [friendsRequests, addRequest] = useState<requestData[]>([]);
 
-  const [privateChats, setPrivateChats] = useState<PrivateChatProps[]>([]);
+  const { privateChats, sendedMessageHandler, chatsListMutation } = usePrivateChatsList()
+  const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = usePrivateChat()
+  const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
 
-  // const [miniprofileInfo, setUserInfo] = useState({ nickanme: "ABOBA", "registrerData": "11.09.2001" })
   const [miniprofileShowingStateAndInfo, setShowingState] = useState({
     state: false,
     username: ""
@@ -37,63 +39,6 @@ function App() {
       }
     }
   });
-
-  const chatsListMutation = useMutation({
-    mutationKey: ["chatsList"], mutationFn: async () => {
-      const response = await fetch("/chats/");
-      const data = await response.json();
-      setPrivateChats(data.chats);
-    }
-  })
-
-  const queryClient = useQueryClient();
-
-  const addNewMessage = (from: string, message: string, id: number) => {
-    queryClient.setQueryData(
-      ["chatHistory", from],
-      (oldData: ChatHistoryResponse) => {
-        const newData = {
-          ...oldData,
-          chatHistory: [
-            ...oldData.chatHistory,
-            { from: from, message: message, id: id }
-          ]
-        };
-
-        return newData;
-      }
-    );
-  }
-
-  const deleteMessageHandler = (messageID: number, from: string) => {
-    queryClient.setQueryData(
-      ["chatHistory", from],
-      (oldData: ChatHistoryResponse) => {
-        return {
-          ...oldData,
-          chatHistory: oldData.chatHistory.filter(
-            (msg) => msg.id !== messageID
-          )
-        };
-      }
-    );
-  }
-
-  const changeMessageHandler = (messageID: number, from: string, newMessage: string) => {
-    queryClient.setQueryData(
-      ["chatHistory", from],
-      (oldData: ChatHistoryResponse) => {
-        return {
-          ...oldData,
-          chatHistory: oldData.chatHistory.map(
-            (msg) => msg.id === messageID
-              ? { ...msg, message: newMessage, is_changed: 1 }
-              : msg
-          )
-        };
-      }
-    );
-  }
 
   useEffect(() => {
     if (!userIsLoggined) return;
@@ -114,10 +59,10 @@ function App() {
           deleteMessageHandler(messageInfo.messageID, messageInfo.from);
           break;
         case "NewMessage":
-          addNewMessage(messageInfo.from, messageInfo.message, messageInfo.id);
+          addNewMessageHandler(messageInfo.from, messageInfo.message, messageInfo.id);
           break;
         case "NewChat":
-          queryClient.invalidateQueries({ queryKey: ["chatsList"] })
+          chatsListMutation.mutate();
           break;
         case "FriendRequest":
           addRequest((prev) => {
@@ -130,25 +75,6 @@ function App() {
     chatsListMutation.mutate();
 
   }, [userIsLoggined])
-
-
-  const acceptFriendRequestHandler = async (senderUsername: string) => {
-    const response = await fetch(`/contacts/accept-request?senderUsername=${senderUsername}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      }
-    })
-
-    if (response.ok) {
-      addRequest(friendsRequests.filter((request) => { return request.username !== senderUsername }));
-    }
-  }
-
-  const declineFriendRequestHandler = (senderUsername: string) => {
-    addRequest(friendsRequests.filter((request) => { return request.username !== senderUsername }));
-  }
-
 
   const showUserMiniprofileHandler = (username: string) => {
     setShowingState({
@@ -177,7 +103,11 @@ function App() {
           <Route path='/group-chats/group:groupId' element={null} />
           <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
             <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />
-            <Route path=':recieverParamUsername' element={<PrivateChatWindow username={data?.username} profilePictureLink={data?.profilePicture} onShowUserMiniprofile={showUserMiniprofileHandler} />} />
+            <Route path=':recieverParamUsername' element={<PrivateChatWindow
+              username={data?.username}
+              profilePictureLink={data?.profilePicture}
+              onShowUserMiniprofile={showUserMiniprofileHandler}
+              onMessageSended={sendedMessageHandler} />} />
             <Route path="friends" element={<FriendsPage friendsRequestsAvailable={friendsRequests.length != 0} />}>
               <Route index element={<FriendsList />} />
               <Route path="add-friend" element={<AddFriendPage />} />

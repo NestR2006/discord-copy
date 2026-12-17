@@ -51,28 +51,34 @@ async def send_message(message: Message, token = Depends(security.access_token_r
     
     message_id = uuid4().time_mid
     
-    if recieverSocket:
-        await recieverSocket.send_json({
-                "type" : events[2],
-                "data": {
-                    "from" : token.sub,
-                    "when" : message.date,
-                    "message" : message.message,
-                    "id" : message_id,
-                }
-        })
-    
     usersChatHistory = await privateChats_collection.find_one({"participants" : participants})
     if not usersChatHistory:
         await privateChats_collection.insert_one(
             {"participants": participants, 
              "messages": [{"id" : message_id, "message": message.message, "from" : token.sub, "is_changed": 0}]})
         
+        if recieverSocket:
+            await recieverSocket.send_json({
+                                "type" : events[3],
+                                "data" : None,
+                            })
+        
     else:
         await privateChats_collection.update_one(
             {"participants": participants}, 
             {"$push": {"messages": 
                 {"id" : message_id, "message": message.message, "from": token.sub, "is_changed": 0}}})
+        
+        if recieverSocket:
+            await recieverSocket.send_json({
+                                "type" : events[2],
+                                "data": {
+                                    "from" : token.sub,
+                                    "when" : message.date,
+                                    "message" : message.message,
+                                    "id" : message_id,
+                                }
+                            })
     
     return {"status" : "sent", "ID" : message_id}
 

@@ -17,9 +17,10 @@ interface PrivateChatWindowProps {
     username: string,
     profilePictureLink: string,
     onShowUserMiniprofile: (recieverUsername: string) => void,
+    onMessageSended: (reciever: string, profilePicture: string) => void,
 }
 
-const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile }: PrivateChatWindowProps) => {
+const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile, onMessageSended }: PrivateChatWindowProps) => {
     const [text, setText] = useState("");
     const { recieverParamUsername } = useParams();
     const [recieverProfilePictureLink, setRecieverProfilePictureLink] = useState("");
@@ -111,6 +112,10 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
                     };
                 }
             );
+
+            onMessageSended(recieverUsername, recieverProfilePictureLink);
+
+
         }
     }
 
