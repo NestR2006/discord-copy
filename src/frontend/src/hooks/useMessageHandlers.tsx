@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ChatHistoryResponse } from "../types";
 
 
-export const usePrivateChat = () => {
+export const useMessageHandler = () => {
     const queryClient = useQueryClient();
 
     const addNewMessageHandler = (from: string, message: string, id: number) => {

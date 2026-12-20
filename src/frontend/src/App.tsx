@@ -5,7 +5,7 @@ import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
 import { usePrivateChatsList } from "./hooks/usePrivateChatsList";
-import { usePrivateChat } from "./hooks/usePrivateChat";
+import { useMessageHandler } from "./hooks/useMessageHandlers";
 import { useFriendRequests } from "./hooks/useFriendRequests";
 
 import Layout from './components/elements/Layout';
@@ -21,7 +21,7 @@ function App() {
   const [userIsLoggined, setAuthState] = useState(false);
 
   const { privateChats, sendedMessageHandler, chatsListMutation } = usePrivateChatsList()
-  const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = usePrivateChat()
+  const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = useMessageHandler()
   const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
   const [incomingCallState, setIncomingCallState] = useState(false);
 
@@ -111,7 +111,7 @@ function App() {
           <Route path='/group-chats/group:groupId' element={null} />
           <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
             <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />
-            <Route path=':recieverParamUsername' element={<PrivateChatWindow
+            <Route path=':receiverParamUsername' element={<PrivateChatWindow
               username={data?.username}
               profilePictureLink={data?.profilePicture}
               onShowUserMiniprofile={showUserMiniprofileHandler}
