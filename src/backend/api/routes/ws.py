@@ -1,7 +1,7 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from ..deps import security, config, messages_transport
+from ..deps import security, config
 from uuid import uuid4
-from ..deps import security, notifications, messages_transport, notifications, rooms, events_recievers
+from ..deps import security, notifications, messages_transport, notifications, rooms, events_receivers
 from ...db.database import users_collection
 
 router = APIRouter(prefix="/websocket", tags=[])
@@ -51,10 +51,10 @@ async def send_event(websocket: WebSocket):
         return
         
     await websocket.accept()
-    events_recievers[user["username"]] = websocket
+    events_receivers[user["username"]] = websocket
         
     try:
         while True:
             await websocket.receive_text()
     except WebSocketDisconnect:
-        del events_recievers[user["username"]]
+        del events_receivers[user["username"]]

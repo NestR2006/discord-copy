@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from ..deps import security, notifications, notificationsDatabase
 from ...db.database import contacts_collection, users_collection
@@ -21,12 +21,12 @@ async def add_contact(body: AddContactRequest, token= Depends(security.access_to
     if(body.username == user["username"]):
         raise HTTPException(status_code=403, detail="That's one user")
     
-    recieverSocket = notifications[body.username]
+    receiverSocket = notifications[body.username]
     
-    if not recieverSocket:
+    if not receiverSocket:
         notificationsDatabase[user["username"]] = body.username
     else:
-        await recieverSocket.send_json({
+        await receiverSocket.send_json({
             "profilePicture" : user["profilePicture"],
             "username" : user["username"],
         })

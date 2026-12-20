@@ -18,13 +18,14 @@ interface PrivateChatWindowProps {
     profilePictureLink: string,
     onShowUserMiniprofile: (recieverUsername: string) => void,
     onMessageSended: (reciever: string, profilePicture: string) => void,
+    someoneCalls: boolean,
 }
 
-const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile, onMessageSended }: PrivateChatWindowProps) => {
+const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile, onMessageSended, someoneCalls }: PrivateChatWindowProps) => {
     const [text, setText] = useState("");
     const { recieverParamUsername } = useParams();
     const [recieverProfilePictureLink, setRecieverProfilePictureLink] = useState("");
-    const [callingState, setCallingState] = useState(false);
+    const [callingState, setCallingState] = useState(someoneCalls);
 
     const [searchMessagesState, setSearchMessagesState] = useState(false);
     const [searchResult, setSearchResult] = useState<Message[]>([])

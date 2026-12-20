@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
-from ..deps import security, events, events_recievers
+from ..deps import security, events, events_receivers
 from ...db.database import users_collection, privateChats_collection
 from ...schemas.messagesSchemas import Message, DeleteMessageSchema, ChangeMessageSchema
 from uuid import uuid4
@@ -45,7 +45,7 @@ async def get_chats(token= Depends(security.access_token_required)):
 
 @router.post("/send-message")
 async def send_message(message: Message, token = Depends(security.access_token_required)):
-    recieverSocket = events_recievers.get(message.reciever)
+    receiverSocket = events_receivers.get(message.reciever)
     
     participants = sorted([token.sub, message.reciever])
     
@@ -57,8 +57,8 @@ async def send_message(message: Message, token = Depends(security.access_token_r
             {"participants": participants, 
              "messages": [{"id" : message_id, "message": message.message, "from" : token.sub, "is_changed": 0}]})
         
-        if recieverSocket:
-            await recieverSocket.send_json({
+        if receiverSocket:
+            await receiverSocket.send_json({
                                 "type" : events[3],
                                 "data" : None,
                             })
@@ -69,8 +69,8 @@ async def send_message(message: Message, token = Depends(security.access_token_r
             {"$push": {"messages": 
                 {"id" : message_id, "message": message.message, "from": token.sub, "is_changed": 0}}})
         
-        if recieverSocket:
-            await recieverSocket.send_json({
+        if receiverSocket:
+            await receiverSocket.send_json({
                                 "type" : events[2],
                                 "data": {
                                     "from" : token.sub,
@@ -108,7 +108,7 @@ async def change_message(data: ChangeMessageSchema, token=Depends(security.acces
         {"$set": {"messages.$.message": data.new_message, "messages.$.is_changed": 1}}
     )
 
-    user_socket = events_recievers.get(data.co_owner)
+    user_socket = events_receivers.get(data.co_owner)
     
     if(user_socket):
         await user_socket.send_json({
@@ -129,7 +129,7 @@ async def delete_message(data : DeleteMessageSchema, token= Depends(security.acc
     await privateChats_collection.update_one({"participants" : participant_list},
                                       {"$pull" : {"messages" : {"id" : data.message_id}}})
     
-    user_socket = events_recievers.get(data.co_owner)
+    user_socket = events_receivers.get(data.co_owner)
     if user_socket:
         await user_socket.send_json({
                 "type" : "MessageDeleted",

@@ -1,7 +1,7 @@
 import "./App.css"
 
 import { useState, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
 import { usePrivateChatsList } from "./hooks/usePrivateChatsList";
@@ -23,6 +23,9 @@ function App() {
   const { privateChats, sendedMessageHandler, chatsListMutation } = usePrivateChatsList()
   const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = usePrivateChat()
   const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
+  const [incomingCallState, setIncomingCallState] = useState(false);
+
+  const navigate = useNavigate()
 
   const [miniprofileShowingStateAndInfo, setShowingState] = useState({
     state: false,
@@ -67,7 +70,12 @@ function App() {
         case "FriendRequest":
           addRequest((prev) => {
             return [...prev, eventInfo.data]
-          })
+          });
+          break;
+        case "IncomingCall":
+          const callerUsername = messageInfo.username;
+          setIncomingCallState(true);
+          navigate(`/contacts/${callerUsername}`)
           break;
       }
     };
@@ -107,7 +115,8 @@ function App() {
               username={data?.username}
               profilePictureLink={data?.profilePicture}
               onShowUserMiniprofile={showUserMiniprofileHandler}
-              onMessageSended={sendedMessageHandler} />} />
+              onMessageSended={sendedMessageHandler}
+              someoneCalls={incomingCallState} />} />
             <Route path="friends" element={<FriendsPage friendsRequestsAvailable={friendsRequests.length != 0} />}>
               <Route index element={<FriendsList />} />
               <Route path="add-friend" element={<AddFriendPage />} />
