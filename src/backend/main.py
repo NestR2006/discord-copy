@@ -1,7 +1,7 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from backend.api.routes import chats, contacts, users, auth, ws
+from backend.api.routes import chats, contacts, users, auth, ws, calls
 
 app = FastAPI()
 
@@ -10,6 +10,7 @@ app.include_router(contacts.router)
 app.include_router(chats.router)
 app.include_router(auth.router)
 app.include_router(ws.router)
+app.include_router(calls.router)
 
 app.mount("/assets", StaticFiles(directory="frontend/dist/assets"), name="assets")
 

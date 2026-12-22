@@ -24,7 +24,10 @@ const post = (path: string, body: object) =>
   });
 
 export const sendOffer = (receiver: string, offer: RTCSessionDescriptionInit) =>
-  post("", { receiver, offer });
+  post("", { 
+        "receiver" : receiver, 
+        "offer" : offer, 
+    });
 
 export const sendAnswer = (receiver: string, answer: RTCSessionDescriptionInit) =>
   post("answer", { receiver, answer });
