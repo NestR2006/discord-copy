@@ -21,7 +21,6 @@ export interface ChatProps {
 
 export interface MessageStructure {
     from: string,
-    // profilePicture: string,
     message: string
 }
 

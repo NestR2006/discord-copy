@@ -5,7 +5,6 @@ from ...db.database import users_collection, contacts_collection
 
 router = APIRouter(prefix="/users", tags=["users"])
 
-
 @router.get("/me")
 async def get_user_information(token= Depends(security.access_token_required)):
     user = await users_collection.find_one({"username" : token.sub})

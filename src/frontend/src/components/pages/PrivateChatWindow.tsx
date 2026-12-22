@@ -13,22 +13,26 @@ import { usePrivateChatHandlers } from "../../hooks/usePrivateChatHandlers";
 
 import type { Message } from "../../types";
 
+import { closePeer } from "../../webrtc/peer";
+import { startCall } from "../../webrtc/startCall";
+import { useCall, idleCall } from "../../webrtc/callContext";
 
 interface PrivateChatWindowProps {
     username: string,
     profilePictureLink: string,
     onShowUserMiniprofile: (recieverUsername: string) => void,
     onMessageSended: (reciever: string, profilePicture: string) => void,
-    someoneCalls: boolean,
 }
 
-const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile, onMessageSended, someoneCalls }: PrivateChatWindowProps) => {
+const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile, onMessageSended }: PrivateChatWindowProps) => {
     const [recieverProfilePictureLink, setRecieverProfilePictureLink] = useState("");
-    const [callingState, setCallingState] = useState(someoneCalls);
 
     const [searchMessagesState, setSearchMessagesState] = useState(false);
     const [searchResult, setSearchResult] = useState<Message[]>([])
     const [highlightedMessageID, setMessage] = useState<number | null>()
+
+    const { call, setCall } = useCall();
+    const inCall = call.status !== "idle";
 
     const { sendMessageHandler,
         deleteMessageHandler,
@@ -94,8 +98,20 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
         setMessage(messageID)
     }
 
-    return <section className="private-chat" style={{ "--header-part-size": (callingState ? "150px" : "50px") } as React.CSSProperties}>
-        {callingState ?
+    async function onCallClick() {
+        if (call.status !== "idle") return;
+
+        setCall({ status: "calling", peerName: receiverUsername, incoming: null });
+        try {
+            await startCall(receiverUsername);
+        } catch {
+            closePeer();
+            setCall(idleCall);
+        }
+    }
+
+    return <section className="private-chat" style={{ "--header-part-size": (inCall ? "150px" : "50px") } as React.CSSProperties}>
+        {inCall ?
             <CallWidget
                 senderProfilePicture={profilePictureLink}
                 recieverProfilePicture={recieverProfilePictureLink} />
@@ -105,7 +121,7 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
                 onSearchMessage={searchMessageHandler}
                 onCloseSearch={() => { setSearchMessagesState(false) }}
                 onShowUserMiniprofile={onShowUserMiniprofile}
-                onVoiceCallClicked={() => setCallingState(!callingState)} />
+                onVoiceCallClicked={onCallClick} />
         }
         <div className="chat-layout">
             <div className="messages-layout">

@@ -1,6 +1,6 @@
 import "./App.css"
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
@@ -17,13 +17,23 @@ import FriendsList from "./components/elements/FriendsList";
 import FriendsRequests from "./components/pages/FriendsRequests";
 import UserMiniprofile from "./components/elements/UserMiniprofile";
 
+import { handleOffer } from "./webrtc/offerHandler";
+import { handleCandidate } from "./webrtc/candidateHandler";
+import { handleAnswer } from "./webrtc/answerHandler";
+
+import { CallContext, type CallState } from "./webrtc/callContext";
+
 function App() {
   const [userIsLoggined, setAuthState] = useState(false);
 
   const { privateChats, sendedMessageHandler, chatsListMutation } = usePrivateChatsList()
   const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = useMessageHandler()
   const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
-  const [incomingCallState, setIncomingCallState] = useState(false);
+
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const [call, setCall] = useState<CallState>({ status: "idle", peerName: null, incoming: null });
+  const callValue = useMemo(() => ({ call, setCall }), [call]);
 
   const navigate = useNavigate()
 
@@ -74,9 +84,15 @@ function App() {
           break;
         case "IncomingCall":
           const callerUsername = messageInfo.username;
-          setIncomingCallState(true);
           navigate(`/contacts/${callerUsername}`)
           break;
+        case "Offer":
+          console.log("Offer")
+          return handleOffer(messageInfo.offer);
+        case "Answer":
+          return handleAnswer(messageInfo.answer);
+        case "Candidate":
+          return handleCandidate(messageInfo.candidate);
       }
     };
 
@@ -104,27 +120,29 @@ function App() {
           }} /> :
         null
       }
-      <Routes>
-        <Route path='/' element={<Layout data={data} userIsLoggined={userIsLoggined} setAuthState={() => {
-          setAuthState(true);
-        }} />}>
-          <Route path='/group-chats/group:groupId' element={null} />
-          <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
-            <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />
-            <Route path=':receiverParamUsername' element={<PrivateChatWindow
-              username={data?.username}
-              profilePictureLink={data?.profilePicture}
-              onShowUserMiniprofile={showUserMiniprofileHandler}
-              onMessageSended={sendedMessageHandler}
-              someoneCalls={incomingCallState} />} />
-            <Route path="friends" element={<FriendsPage friendsRequestsAvailable={friendsRequests.length != 0} />}>
-              <Route index element={<FriendsList />} />
-              <Route path="add-friend" element={<AddFriendPage />} />
-              <Route path="friends-requests" element={<FriendsRequests requests={friendsRequests} onAccept={acceptFriendRequestHandler} onDecline={declineFriendRequestHandler} />} />
+      <audio ref={audioRef} autoPlay />
+      <CallContext.Provider value={callValue}>
+        <Routes>
+          <Route path='/' element={<Layout data={data} userIsLoggined={userIsLoggined} setAuthState={() => {
+            setAuthState(true);
+          }} />}>
+            <Route path='/group-chats/group:groupId' element={null} />
+            <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
+              <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />
+              <Route path=':receiverParamUsername' element={<PrivateChatWindow
+                username={data?.username}
+                profilePictureLink={data?.profilePicture}
+                onShowUserMiniprofile={showUserMiniprofileHandler}
+                onMessageSended={sendedMessageHandler} />} />
+              <Route path="friends" element={<FriendsPage friendsRequestsAvailable={friendsRequests.length != 0} />}>
+                <Route index element={<FriendsList />} />
+                <Route path="add-friend" element={<AddFriendPage />} />
+                <Route path="friends-requests" element={<FriendsRequests requests={friendsRequests} onAccept={acceptFriendRequestHandler} onDecline={declineFriendRequestHandler} />} />
+              </Route>
             </Route>
           </Route>
-        </Route>
-      </Routes>
+        </Routes>
+      </CallContext.Provider>
     </section>
   );
 }
