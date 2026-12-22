@@ -31,9 +31,6 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
     const [searchResult, setSearchResult] = useState<Message[]>([])
     const [highlightedMessageID, setMessage] = useState<number | null>()
 
-    const { call, setCall } = useCall();
-    const inCall = call.status !== "idle";
-
     const { sendMessageHandler,
         deleteMessageHandler,
         changeMessageHandler,
@@ -110,8 +107,14 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
         }
     }
 
-    return <section className="private-chat" style={{ "--header-part-size": (inCall ? "150px" : "50px") } as React.CSSProperties}>
-        {inCall ?
+
+    const { call, setCall } = useCall();
+    const showCallWidget =
+        call.peerName === receiverUsername &&
+        (call.status === "calling" || call.status === "connecting" || call.status === "connected");
+
+    return <section className="private-chat" style={{ "--header-part-size": (showCallWidget ? "150px" : "50px") } as React.CSSProperties}>
+        {showCallWidget ?
             <CallWidget
                 senderProfilePicture={profilePictureLink}
                 recieverProfilePicture={recieverProfilePictureLink} />

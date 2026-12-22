@@ -1,6 +1,6 @@
 import "./App.css"
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
@@ -17,11 +17,10 @@ import FriendsList from "./components/elements/FriendsList";
 import FriendsRequests from "./components/pages/FriendsRequests";
 import UserMiniprofile from "./components/elements/UserMiniprofile";
 
-import { handleOffer } from "./webrtc/offerHandler";
 import { handleCandidate } from "./webrtc/candidateHandler";
 import { handleAnswer } from "./webrtc/answerHandler";
-
-import { CallContext, type CallState } from "./webrtc/callContext";
+import { closePeer, setStateListener } from "./webrtc/peer";
+import { CallContext, idleCall, type CallState } from "./webrtc/callContext";
 
 function App() {
   const [userIsLoggined, setAuthState] = useState(false);
@@ -30,9 +29,7 @@ function App() {
   const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = useMessageHandler()
   const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
 
-  const audioRef = useRef<HTMLAudioElement>(null);
-
-  const [call, setCall] = useState<CallState>({ status: "idle", peerName: null, incoming: null });
+  const [call, setCall] = useState<CallState>(idleCall);
   const callValue = useMemo(() => ({ call, setCall }), [call]);
 
   const navigate = useNavigate()
@@ -54,6 +51,17 @@ function App() {
   });
 
   useEffect(() => {
+    setStateListener((s) => {
+      if (s === "connected") setCall((c) => ({ ...c, status: "connected" }));
+      if (s === "failed") {
+        closePeer();
+        setCall(idleCall);
+      }
+    });
+    return () => setStateListener(null);
+  }, []);
+
+  useEffect(() => {
     if (!userIsLoggined) return;
 
     const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -61,7 +69,7 @@ function App() {
     const wsPort = "8000";
 
     const serverSideEvent = new WebSocket(`${wsProtocol}//${wsHost}:${wsPort}/websocket/event`);
-    serverSideEvent.onmessage = (e) => {
+    serverSideEvent.onmessage = async (e) => {
       const eventInfo = JSON.parse(e.data);
       const messageInfo = eventInfo.data ? eventInfo.data : undefined;
       switch (eventInfo.type) {
@@ -82,21 +90,35 @@ function App() {
             return [...prev, eventInfo.data]
           });
           break;
-        case "IncomingCall":
-          const callerUsername = messageInfo.username;
-          navigate(`/contacts/${callerUsername}`)
-          break;
         case "Offer":
-          return handleOffer(messageInfo);
+          setCall((c) =>
+            c.status === "idle"
+              ? {
+                status: "incoming",
+                peerName: messageInfo.sender,
+                incoming: { sender: messageInfo.sender, offer: messageInfo.offer },
+              }
+              : c
+          );
+          navigate(`/contacts/${messageInfo.sender}`);
+          break;
         case "Answer":
-          return handleAnswer(messageInfo.answer);
+          await handleAnswer(messageInfo.answer);
+          break;
         case "Candidate":
-          return handleCandidate(messageInfo.candidate);
+          await handleCandidate(messageInfo.candidate);
+          break;
+        case "CallCancelled":
+        case "CallRejected":
+          closePeer();
+          setCall(idleCall);
+          break;
       }
     };
 
     chatsListMutation.mutate();
 
+    return () => serverSideEvent.close();
   }, [userIsLoggined])
 
   const showUserMiniprofileHandler = (username: string) => {
@@ -119,12 +141,16 @@ function App() {
           }} /> :
         null
       }
-      <audio ref={audioRef} autoPlay />
       <CallContext.Provider value={callValue}>
         <Routes>
-          <Route path='/' element={<Layout data={data} userIsLoggined={userIsLoggined} setAuthState={() => {
-            setAuthState(true);
-          }} />}>
+          <Route path='/'
+            element={
+              <Layout
+                data={data}
+                userIsLoggined={userIsLoggined}
+                setAuthState={() => {
+                  setAuthState(true);
+                }} />}>
             <Route path='/group-chats/group:groupId' element={null} />
             <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
               <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />

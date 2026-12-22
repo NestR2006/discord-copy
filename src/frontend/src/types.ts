@@ -77,3 +77,9 @@ export type SignalMessage =
   | { type: 'answer'; sdp: RTCSessionDescriptionInit }
   | { type: 'candidate'; candidate: RTCIceCandidateInit }
   | { type: 'hangup' };
+
+export interface callingStateInfoProps {
+  callMembers: string[],
+  callingState: true | false,
+  offer: null,
+}
