@@ -1,18 +1,17 @@
 import { createPeer, pendingCandidates } from "./peer";
 
 interface IncomingOffer {
-    type: "offer";
     sender: string;
     offer: RTCSessionDescriptionInit;
 }
 
-export async function handleOffer(msg: IncomingOffer) {
-    const pc = createPeer(msg.sender);
+export async function handleOffer({ sender, offer }: IncomingOffer) {
+    const pc = createPeer(sender);
 
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach((t) => pc.addTrack(t, stream));
 
-    await pc.setRemoteDescription(msg.offer);
+    await pc.setRemoteDescription(offer);
 
     for (const c of pendingCandidates) await pc.addIceCandidate(c);
     pendingCandidates.length = 0;
@@ -23,8 +22,11 @@ export async function handleOffer(msg: IncomingOffer) {
     const response = await fetch("/call/answer", {
         method: "POST",
         credentials: "include",
+        headers: {
+            "Content-Type": "application/json"
+        },
         body: JSON.stringify({
-            "receiver": msg.sender,
+            "receiver": sender,
             "answer": answer,
         })
     });

@@ -87,8 +87,7 @@ function App() {
           navigate(`/contacts/${callerUsername}`)
           break;
         case "Offer":
-          console.log("Offer")
-          return handleOffer(messageInfo.offer);
+          return handleOffer(messageInfo);
         case "Answer":
           return handleAnswer(messageInfo.answer);
         case "Candidate":

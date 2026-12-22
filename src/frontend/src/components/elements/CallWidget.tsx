@@ -29,6 +29,7 @@ const CallWidget = ({ senderProfilePicture, recieverProfilePicture }: CallWidget
     const accept = async () => {
         if (!call.incoming) return;
         const { sender, offer } = call.incoming;
+        console.log("Accept call ", offer);
         setCall({ status: "connecting", peerName: sender, incoming: null });
         try {
             await acceptCall(sender, offer);
