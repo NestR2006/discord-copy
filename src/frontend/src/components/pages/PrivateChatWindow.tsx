@@ -99,6 +99,7 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
         if (call.status !== "idle") return;
 
         setCall({ status: "calling", peerName: receiverUsername, incoming: null });
+        console.log("onCallClick");
         try {
             await startCall(receiverUsername);
         } catch {
@@ -109,9 +110,7 @@ const PrivateChatWindow = ({ username, profilePictureLink, onShowUserMiniprofile
 
 
     const { call, setCall } = useCall();
-    const showCallWidget =
-        call.peerName === receiverUsername &&
-        (call.status === "calling" || call.status === "connecting" || call.status === "connected");
+    const showCallWidget = call.peerName === receiverUsername && call.status !== "idle";
 
     return <section className="private-chat" style={{ "--header-part-size": (showCallWidget ? "150px" : "50px") } as React.CSSProperties}>
         {showCallWidget ?

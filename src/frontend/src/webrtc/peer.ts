@@ -8,32 +8,48 @@ remoteAudio.autoplay = true;
 export let pc: RTCPeerConnection | null = null;
 export let remoteUserId: string | null = null;
 export let localStream: MediaStream | null = null;
-export const pendingCandidates: RTCIceCandidateInit[] = [];
+export const pendingCandidates: RTCIceCandidateInit[] = []; // чужие, до remoteDescription
+
+let roomCode: string | null = null;
+const outgoing: RTCIceCandidateInit[] = []; // свои, пока нет кода комнаты
 
 let stateListener: ((s: RTCPeerConnectionState) => void) | null = null;
 export const setStateListener = (fn: ((s: RTCPeerConnectionState) => void) | null) => {
   stateListener = fn;
 };
 
-const post = (path: string, body: object) =>
-  fetch(path ? `/call/${path}` : "/call", {
+const post = async (path: string, body: object) => {
+  const response = await fetch(path ? `/call/${path}` : "/call", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     body: JSON.stringify(body),
   });
+  if (!response.ok) {
+    throw new Error(`/call/${path}: ${response.status} ${await response.text()}`);
+  }
+  return response.json();
+};
 
-export const sendOffer = (receiver: string, offer: RTCSessionDescriptionInit) =>
-  post("", { 
-        "receiver" : receiver, 
-        "offer" : offer, 
-    });
+const sendCandidate = (candidate: RTCIceCandidateInit) =>
+  post("candidate", { "room_code": roomCode, "candidate" : candidate, }).catch(console.error);
+
+export const getRoomCode = () => roomCode;
+
+export function setRoomCode(code: string) {
+  roomCode = code;
+  outgoing.splice(0).forEach(sendCandidate);
+}
+
+export const sendOffer = async (receiver: string, offer: RTCSessionDescriptionInit) => {
+  const data = await post("", { receiver, offer });
+  setRoomCode(data.room_code);
+};
 
 export const sendAnswer = (receiver: string, answer: RTCSessionDescriptionInit) =>
   post("answer", { receiver, answer });
 
-export const sendHangUp = (receiver: string) =>
-  post("hangup", { receiver });
+export const sendHangUp = (room_code: string) => post("hangup", { "room_code" : room_code });
 
 export function createPeer(peerId: string) {
   pc?.close();
@@ -41,9 +57,9 @@ export function createPeer(peerId: string) {
   pc = new RTCPeerConnection(ICE_CONFIG);
 
   pc.onicecandidate = ({ candidate }) => {
-    if (candidate) {
-      post("candidate", { receiver: peerId, candidate: candidate.toJSON() });
-    }
+    if (!candidate) return;
+    if (roomCode) sendCandidate(candidate.toJSON());
+    else outgoing.push(candidate.toJSON());
   };
 
   pc.onconnectionstatechange = () => {
@@ -83,4 +99,6 @@ export function closePeer() {
   remoteUserId = null;
   remoteAudio.srcObject = null;
   pendingCandidates.length = 0;
+  outgoing.length = 0;
+  roomCode = null;
 }

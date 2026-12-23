@@ -5,7 +5,7 @@ export type CallStatus = "idle" | "calling" | "incoming" | "connecting" | "conne
 export interface CallState {
     status: CallStatus;
     peerName: string | null;
-    incoming: { sender: string; offer: RTCSessionDescriptionInit } | null;
+    incoming: { sender: string; offer: RTCSessionDescriptionInit, room_code: string | null; } | null;
 }
 
 export const idleCall: CallState = { status: "idle", peerName: null, incoming: null };

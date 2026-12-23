@@ -6,6 +6,5 @@ export async function acceptCall(sender: string, offer: RTCSessionDescriptionIni
     await peer.setRemoteDescription(offer);
     await flushPending();
     await peer.setLocalDescription(await peer.createAnswer());
-    const res = await sendAnswer(sender, peer.localDescription!);
-    if (!res.ok) throw new Error("answer failed");
+    await sendAnswer(sender, peer.localDescription!);
 }

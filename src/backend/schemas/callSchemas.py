@@ -25,9 +25,9 @@ class AnswerSchema(BaseModel):
 
 
 class CandidateSchema(BaseModel):
-    receiver: str
+    room_code: str
     candidate: IceCandidate
 
 
 class HangUpSchema(BaseModel):
-    receiver: str
+    room_code: str

@@ -97,7 +97,11 @@ function App() {
               ? {
                 status: "incoming",
                 peerName: messageInfo.sender,
-                incoming: { sender: messageInfo.sender, offer: messageInfo.offer },
+                incoming: {
+                  sender: messageInfo.sender,
+                  offer: messageInfo.offer,
+                  room_code: messageInfo.room_code
+                },
               }
               : c
           );
