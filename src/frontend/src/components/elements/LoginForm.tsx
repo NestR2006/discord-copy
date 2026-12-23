@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
 interface LoginFormProps {
     onShowRegistrationForm: () => void;
-    onSuccessfulLogin: (username: string) => void;
+    onSuccessfulLogin: () => void;
 }
 
 interface LoginForm {
@@ -27,8 +27,7 @@ const LoginForm = ({ onShowRegistrationForm, onSuccessfulLogin }: LoginFormProps
             if (!response.ok) {
                 throw new Error("Login failed");
             }
-            const data = await response.json();
-            onSuccessfulLogin(data.username);
+            onSuccessfulLogin();
         }
     });
 

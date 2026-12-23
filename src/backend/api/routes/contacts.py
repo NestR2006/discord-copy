@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from ..deps import security, notifications, notificationsDatabase
+from ..deps import security, events_receivers, notificationsDatabase
 from ...db.database import contacts_collection, users_collection
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
@@ -21,14 +21,17 @@ async def add_contact(body: AddContactRequest, token= Depends(security.access_to
     if(body.username == user["username"]):
         raise HTTPException(status_code=403, detail="That's one user")
     
-    receiverSocket = notifications[body.username]
+    receiverSocket = events_receivers.get(body.username)
     
     if not receiverSocket:
         notificationsDatabase[user["username"]] = body.username
     else:
         await receiverSocket.send_json({
-            "profilePicture" : user["profilePicture"],
-            "username" : user["username"],
+            "type" : "FriendRequest",
+            "data":{
+                "profilePicture" : user["profilePicture"],
+                "username" : user["username"],   
+            }
         })
     
     friendsList = await contacts_collection.find_one({"username" : user["username"]})

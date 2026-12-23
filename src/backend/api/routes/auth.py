@@ -46,4 +46,4 @@ async def login_user(form: userInterfaces.LoginForm, response: Response):
 
     token = security.create_access_token(uid=user["username"])
     response.set_cookie(config.JWT_ACCESS_COOKIE_NAME, token)
-    return {"status": "ok", "username" : user["username"]}
+    return {"status": "ok"}

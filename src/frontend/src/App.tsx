@@ -2,7 +2,7 @@ import "./App.css"
 
 import { useState, useEffect, useMemo } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { usePrivateChatsList } from "./hooks/usePrivateChatsList";
 import { useMessageHandler } from "./hooks/useMessageHandlers";
@@ -32,7 +32,8 @@ function App() {
   const [call, setCall] = useState<CallState>(idleCall);
   const callValue = useMemo(() => ({ call, setCall }), [call]);
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [miniprofileShowingStateAndInfo, setShowingState] = useState({
     state: false,
@@ -150,6 +151,7 @@ function App() {
                 userIsLoggined={userIsLoggined}
                 setAuthState={() => {
                   setAuthState(true);
+                  queryClient.refetchQueries({ queryKey: ["user"] });
                 }} />}>
             <Route path='/group-chats/group:groupId' element={null} />
             <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
