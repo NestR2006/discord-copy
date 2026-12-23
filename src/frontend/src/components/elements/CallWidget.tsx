@@ -29,7 +29,6 @@ const CallWidget = ({ senderProfilePicture, recieverProfilePicture }: CallWidget
     const accept = async () => {
         if (!call.incoming) return;
         const { sender, offer } = call.incoming;
-        console.log("Accept call ", offer);
         setCall({ status: "connecting", peerName: sender, incoming: null });
         try {
             await acceptCall(sender, offer);
@@ -43,7 +42,10 @@ const CallWidget = ({ senderProfilePicture, recieverProfilePicture }: CallWidget
         <section className="call-widget-body">
             <div className="callers-images-layout">
                 <div className="user-pfp-container" style={{ backgroundImage: `url(${senderProfilePicture})` }} />
-                <div className="user-pfp-container" style={{ backgroundImage: `url(${recieverProfilePicture})` }} />
+                <div
+                    className={`user-pfp-container ${call.status === "calling" ? "calling" : ""}`}
+                    style={{ backgroundImage: `url(${recieverProfilePicture})` }}
+                />
             </div>
             <div className="control-buttons">
                 {call.status === "incoming" ? (

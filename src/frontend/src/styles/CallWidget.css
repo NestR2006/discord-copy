@@ -1,3 +1,13 @@
+@keyframes pulse {
+    from {
+        opacity: 0.3;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
 .call-widget-body {
     width: 100%;
     height: 130px;
@@ -31,6 +41,10 @@
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
+}
+
+.call-widget-body .user-pfp-container.calling {
+    animation: pulse 1s ease-in-out infinite alternate;
 }
 
 .call-widget-body .control-buttons {
