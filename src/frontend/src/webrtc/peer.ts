@@ -8,10 +8,10 @@ remoteAudio.autoplay = true;
 export let pc: RTCPeerConnection | null = null;
 export let remoteUserId: string | null = null;
 export let localStream: MediaStream | null = null;
-export const pendingCandidates: RTCIceCandidateInit[] = []; // чужие, до remoteDescription
+export const pendingCandidates: RTCIceCandidateInit[] = [];
 
 let roomCode: string | null = null;
-const outgoing: RTCIceCandidateInit[] = []; // свои, пока нет кода комнаты
+const outgoing: RTCIceCandidateInit[] = [];
 
 let stateListener: ((s: RTCPeerConnectionState) => void) | null = null;
 export const setStateListener = (fn: ((s: RTCPeerConnectionState) => void) | null) => {
@@ -85,10 +85,23 @@ export async function flushPending() {
   }
 }
 
-export function setMuted(muted: boolean) {
+export async function setMuted(username: string, muted: boolean) {
   localStream?.getAudioTracks().forEach((t) => {
     t.enabled = !muted;
   });
+
+  await fetch("/call/muted", {
+    method: "POST",
+    credentials: "include",
+    headers:{
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      "muted_username": username,
+      "room_code": roomCode,
+      "mute_state": muted,
+    })
+  })
 }
 
 export function closePeer() {

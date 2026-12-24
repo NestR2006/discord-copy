@@ -2,7 +2,7 @@ import secrets
 
 from fastapi import APIRouter, Depends, HTTPException
 from ..deps import security, events_receivers, rooms
-from ...schemas.callSchemas import OfferSchema, CandidateSchema, AnswerSchema, HangUpSchema
+from ...schemas.callSchemas import MutedSchema, OfferSchema, CandidateSchema, AnswerSchema, HangUpSchema
 
 router = APIRouter(prefix="/call", tags=["calls"])
 
@@ -91,3 +91,19 @@ async def send_hangup(deps: HangUpSchema, token=Depends(security.access_token_re
                 "data": {"sender": token.sub},
             })
     return {"status": "ok"}
+
+@router.post("/muted")
+async def user_muted(deps : MutedSchema, token=Depends(security.access_token_required)):
+    
+    for receiver in rooms[deps.room_code]:
+        if receiver == token.sub:
+            continue
+        await push(receiver, {
+            "type": "Muted",
+            "data": {
+                "username" : deps.muted_username,
+                "state" : deps.mute_state,
+            }
+        })
+    
+    return {"status" : "ok"}

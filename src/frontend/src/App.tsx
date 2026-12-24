@@ -29,8 +29,12 @@ function App() {
   const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = useMessageHandler()
   const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
 
-  const [call, setCall] = useState<CallState>(idleCall);
-  const callValue = useMemo(() => ({ call, setCall }), [call]);
+  const [mutedUsers, setMutedUsers] = useState<string[]>([]);
+  const [call, setCall,] = useState<CallState>(idleCall);
+  const callValue = useMemo(
+    () => ({ call, setCall, mutedUsers, setMutedUsers }),
+    [call, mutedUsers]
+  );
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -112,6 +116,14 @@ function App() {
           break;
         case "Candidate":
           await handleCandidate(messageInfo.candidate);
+          break;
+        case "Muted":
+          if (messageInfo.state) {
+            setMutedUsers((prev) => [...prev, messageInfo.username])
+          }
+          else {
+            setMutedUsers((prev) => prev.filter((member) => member !== messageInfo.username));
+          }
           break;
         case "CallCancelled":
         case "CallRejected":

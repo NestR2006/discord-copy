@@ -5,19 +5,24 @@ import { closePeer, sendHangUp, setMuted, getRoomCode, localStream } from "../..
 import { useCall, idleCall } from "../../webrtc/callContext";
 import { useIsSpeaking } from "../../hooks/useIsSpeaking";
 
-interface CallWidgetProps {
-    senderProfilePicture: string,
-    recieverProfilePicture: string,
+interface callMemberProps {
+    username: string;
+    profilePicture: string;
 }
 
-const CallWidget = ({ senderProfilePicture, recieverProfilePicture }: CallWidgetProps) => {
-    const { call, setCall } = useCall();
+interface CallWidgetProps {
+    caller: callMemberProps;
+    callMembers: callMemberProps[];
+}
+
+const CallWidget = ({ caller, callMembers }: CallWidgetProps) => {
+    const { call, setCall, mutedUsers } = useCall();
     const [muted, setMutedState] = useState(false);
     const isSpeaking = useIsSpeaking(localStream);
 
     const toggleMute = () => {
         const next = !muted;
-        setMuted(next);
+        setMuted(caller.username, next);
         setMutedState(next);
     };
 
@@ -33,16 +38,22 @@ const CallWidget = ({ senderProfilePicture, recieverProfilePicture }: CallWidget
             <div className="callers-images-layout">
                 <div
                     className={`user-pfp-container ${isSpeaking && !muted ? "speaking" : ""}`}
-                    style={{ backgroundImage: `url(${senderProfilePicture})` }}
+                    style={{ backgroundImage: `url(${caller.profilePicture})` }}
                 >
                     {muted ? <div className="muted-widget">
                         <MicOff fontSize={8} />
                     </div> : null}
                 </div>
-                <div
-                    className={`user-pfp-container ${call.status === "calling" ? "calling" : ""}`}
-                    style={{ backgroundImage: `url(${recieverProfilePicture})` }}
-                />
+                {callMembers.map((callMember) => {
+                    return <div
+                        className={`user-pfp-container ${call.status === "calling" ? "calling" : ""}`}
+                        style={{ backgroundImage: `url(${callMember.profilePicture})` }}
+                    >
+                        {mutedUsers.includes(callMember.username) ? <div className="muted-widget">
+                            <MicOff fontSize={8} />
+                        </div> : null}
+                    </div>
+                })}
             </div>
             <div className="control-buttons">
                 <button className="control-button" id="mute" onClick={toggleMute}>

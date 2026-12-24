@@ -19,7 +19,7 @@ export async function handleOffer({ sender, offer }: IncomingOffer) {
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
 
-    const response = await fetch("/call/answer", {
+    await fetch("/call/answer", {
         method: "POST",
         credentials: "include",
         headers: {
@@ -30,7 +30,4 @@ export async function handleOffer({ sender, offer }: IncomingOffer) {
             "answer": answer,
         })
     });
-
-    if (!response.ok)
-        console.log(response.body);
 }

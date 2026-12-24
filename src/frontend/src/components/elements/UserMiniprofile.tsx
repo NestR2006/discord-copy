@@ -26,14 +26,12 @@ const UserMiniprofile = ({ username, onClose }: UserMiniprofileProps) => {
         queryFn: async () => {
             const response = await fetch(`/users/search-additional-info?username=${username}`);
             const buf = await response.json();
-            console.log(buf);
             return buf.information;
         }
     })
 
     useEffect(() => {
         if (isSuccess) {
-            console.log(data);
             setUserInfo({
                 registrationDate: data.registrationDate,
                 bannerColor: data.bannerColor,

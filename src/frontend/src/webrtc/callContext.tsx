@@ -5,14 +5,25 @@ export type CallStatus = "idle" | "calling" | "incoming" | "connecting" | "conne
 export interface CallState {
     status: CallStatus;
     peerName: string | null;
-    incoming: { sender: string; offer: RTCSessionDescriptionInit, room_code: string | null; } | null;
+    incoming: {
+        sender: string;
+        offer: RTCSessionDescriptionInit;
+        room_code: string | null;
+    } | null;
 }
 
-export const idleCall: CallState = { status: "idle", peerName: null, incoming: null };
+export const idleCall: CallState = {
+    status: "idle",
+    peerName: null,
+    incoming: null
+};
 
 interface CallContextValue {
     call: CallState;
     setCall: React.Dispatch<React.SetStateAction<CallState>>;
+
+    mutedUsers: string[];
+    setMutedUsers: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
 export const CallContext = createContext<CallContextValue | null>(null);

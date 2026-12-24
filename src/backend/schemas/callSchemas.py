@@ -31,3 +31,8 @@ class CandidateSchema(BaseModel):
 
 class HangUpSchema(BaseModel):
     room_code: str
+    
+class MutedSchema(BaseModel):
+    muted_username: str
+    room_code: str
+    mute_state: bool
