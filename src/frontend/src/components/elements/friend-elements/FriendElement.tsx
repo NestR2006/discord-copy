@@ -1,16 +1,16 @@
 import { useNavigate } from "react-router-dom";
-import "../../styles/friendElement.css"
+import "../../../styles/friendElement.css"
 
-import { MessageCircle, MoreVertical  } from "lucide-react";
+import { MessageCircle, MoreVertical } from "lucide-react";
 
-interface FriendElementProps{
+interface FriendElementProps {
     username: string;
     profilePictureLink: string;
     onMoreOptionsCLicked: (username: string) => void;
     isMoreOptionsActive: boolean;
 }
 
-const FriendElement = ({username, profilePictureLink, onMoreOptionsCLicked, isMoreOptionsActive} : FriendElementProps) => {
+const FriendElement = ({ username, profilePictureLink, onMoreOptionsCLicked, isMoreOptionsActive }: FriendElementProps) => {
     const navigate = useNavigate();
 
     const onOpenChatHandler = () => {
@@ -18,15 +18,15 @@ const FriendElement = ({username, profilePictureLink, onMoreOptionsCLicked, isMo
     }
 
     return <div className="friend-element" onClick={onOpenChatHandler}>
-        <div className="image-holder" style={{backgroundImage: `url(${profilePictureLink})`}}/>
+        <div className="image-holder" style={{ backgroundImage: `url(${profilePictureLink})` }} />
         <p className="username">{username}</p>
         <div className="buttons">
             <button className="chat-button" onClick={onOpenChatHandler}>
-                <MessageCircle fontSize={14}/>
+                <MessageCircle fontSize={14} />
             </button>
             <div className="more-options-wrapper">
-                <button className="more-options" 
-                        onClick={() => onMoreOptionsCLicked(username)}>
+                <button className="more-options"
+                    onClick={() => onMoreOptionsCLicked(username)}>
                     <MoreVertical fontSize={14} />
                 </button>
 
@@ -36,7 +36,7 @@ const FriendElement = ({username, profilePictureLink, onMoreOptionsCLicked, isMo
                         <button>Начать голосовой звонок</button>
                         <button>Удалить из друзей</button>
                     </div>
-                ) : null}   
+                ) : null}
             </div>
         </div>
     </div>

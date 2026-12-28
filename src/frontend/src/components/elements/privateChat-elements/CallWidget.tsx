@@ -1,4 +1,4 @@
-import "../../styles/CallWidget.css";
+import "../../../styles/CallWidget.css";
 import { useState } from "react";
 import { Video, ScreenShare, PhoneOff, Mic, MicOff } from "lucide-react";
 import { closePeer, sendHangUp, setMuted, getRoomCode, localStream } from "../../../webrtc/peer";

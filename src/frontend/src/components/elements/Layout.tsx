@@ -22,7 +22,7 @@ function Layout({ data, userIsLoggined, setAuthState }: LayoutProps) {
           <ChatsListSidebar />
           {call.status === "incoming" && call.peerName ? (
             <IncomingCallWidget
-              callMembers={[call.peerName]}
+              callMembers={[{ username: call.peerName, profilePicture: "" }]}
               onAcceptClicked={accept}
               onDeclineClicked={decline} />
           ) : null}

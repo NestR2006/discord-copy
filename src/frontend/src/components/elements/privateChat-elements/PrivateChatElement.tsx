@@ -1,4 +1,4 @@
-import "../../styles/privateMessageElement.css"
+import "../../../styles/privateMessageElement.css"
 
 import type { PrivateMessageElementProps } from "../../../types";
 

@@ -1,5 +1,5 @@
 import { Phone, PhoneOff } from "lucide-react";
-import "../../styles/incomingCallWidget.css"
+import "../../../styles/incomingCallWidget.css"
 import type { callMemberProps } from "../../../types";
 
 

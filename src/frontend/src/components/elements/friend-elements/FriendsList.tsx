@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { FriendInterface } from "../../../types";
 import FriendElement from "./FriendElement";
 
-import "../../styles/friendsList.css"
+import "../../../styles/friendsList.css"
 import { useState } from "react";
 
 const FriendsList = () => {
