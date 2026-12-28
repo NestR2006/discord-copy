@@ -1,6 +1,5 @@
-from fastapi import APIRouter, Depends, Response, HTTPException, WebSocket
-from backend.schemas import userInterfaces
-from ..deps import security, config
+from fastapi import APIRouter, Depends
+from ..deps import security
 from ...db.database import users_collection, contacts_collection
 
 router = APIRouter(prefix="/users", tags=["users"])

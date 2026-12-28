@@ -21,6 +21,7 @@ import { handleCandidate } from "./webrtc/candidateHandler";
 import { handleAnswer } from "./webrtc/answerHandler";
 import { closePeer, setStateListener } from "./webrtc/peer";
 import { CallContext, idleCall, type CallState } from "./webrtc/callContext";
+import GroupWindow from "./components/pages/GroupWindow";
 
 function App() {
   const [userIsLoggined, setAuthState] = useState(false);
@@ -169,7 +170,7 @@ function App() {
                   setAuthState(true);
                   queryClient.refetchQueries({ queryKey: ["user"] });
                 }} />}>
-            <Route path='/group-chats/group:groupId' element={null} />
+            <Route path='/group-chats/group' element={<GroupWindow groupID="1" groupName="aaaa" />} />
             <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
               <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />
               <Route path=':receiverParamUsername' element={<PrivateChatWindow

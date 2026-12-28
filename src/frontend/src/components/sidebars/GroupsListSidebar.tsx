@@ -36,18 +36,18 @@ const chats: ChatsDBProps[] = [
 const ChatsListSidebar = () => {
     const [activeChatId, setActiveChat] = useState<number>(1);
     return (
-    <section id="chats-sidebar">
-        <ul className="groups-list">
-            {chats.map((chat : ChatsDBProps) => {
-                return <li>
-                        <Link to={chat.id == 1 ? "/contacts" : `/group-chats/${chat.id}`}>
-                            <ChatElement className={`${chat.id === 1 ? "discord-button" : ""} ${chat.id === activeChatId ? "active-group" : ""}`} id = {chat.id} image={chat.image} onCLick={(chatId: number) => setActiveChat(chatId)}/>
+        <section id="chats-sidebar">
+            <ul className="groups-list">
+                {chats.map((chat: ChatsDBProps) => {
+                    return <li>
+                        <Link to={chat.id == 1 ? "/contacts" : `/group-chats/group/`}>
+                            <ChatElement className={`${chat.id === 1 ? "discord-button" : ""} ${chat.id === activeChatId ? "active-group" : ""}`} id={chat.id} image={chat.image} onCLick={(chatId: number) => setActiveChat(chatId)} />
                         </Link>
-                       </li>
-            })}
-            <button className="add-group">+</button>
-        </ul>
-    </section>);
+                    </li>
+                })}
+                <button className="add-group">+</button>
+            </ul>
+        </section>);
 }
 
 export default ChatsListSidebar;

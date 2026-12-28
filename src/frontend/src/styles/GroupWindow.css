@@ -1,0 +1,74 @@
+.group-window {
+    width: 100%;
+    height: calc(100dvh - 2px);
+
+    background-color: #1a1a1e;
+
+    border-top: 2px solid #3f3c3c;
+    border-left: 2px solid #3f3c3c;
+    border-radius: 10px;
+}
+
+.group-chanels-sidebar {
+    display: flex;
+    flex-direction: column;
+
+    width: 14%;
+    max-width: 300px;
+    height: 100%;
+
+    background-color: #121214;
+}
+
+.group-chanels-sidebar .header {
+    width: 95%;
+    height: 47px;
+
+    border-bottom: 1px solid #3f3c3c;
+
+    color: white;
+
+    margin: 0 auto 0 auto;
+}
+
+.group-chanels-sidebar .header h4 {
+    padding-left: 15px;
+}
+
+.group-chanels-sidebar .chanels-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    margin-top: 15px;
+}
+
+.group-chanels-sidebar .chanels-list .chanel-element {
+    color: white;
+    font-family: "Roboto Condensed", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+
+    width: 98%;
+    height: 35px;
+
+    border-radius: 9px;
+
+    margin: 0 auto 0 auto;
+
+    cursor: pointer;
+
+    background-color: transparent;
+}
+
+.group-chanels-sidebar .chanels-list .chanel-element p {
+    margin: auto 0 auto 0;
+    padding-left: 25px;
+
+    font-size: 17px;
+}
+
+.group-chanels-sidebar .chanels-list .chanel-element:hover {
+    background-color: #3f3c3c;
+}
