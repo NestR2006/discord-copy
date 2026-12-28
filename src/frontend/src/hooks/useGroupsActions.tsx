@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { GroupProps } from "../types";
+import { useState } from "react";
 
 export const useGroupsActions = () => {
-
     let groupsList: GroupProps[] = [{ id: 1, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbWVAh11FMLtPBMML2fscSPd0pMJWRNj4UINpxWsTWqQ&s" }]
+    const [text, setText] = useState("");
 
     const { data } = useQuery({
         queryKey: ['groupsList'],
@@ -27,14 +28,20 @@ export const useGroupsActions = () => {
         return;
     }
 
+    const sendMessageHandler = (message: string) => {
+        return message;
+    }
+
     if (data) {
         groupsList.push.apply(groupsList, data.groups);
-        console.log(groupsList);
     }
 
     return {
         groupsList,
         searchMessageHandler,
         closeSearchHandler,
+        sendMessageHandler,
+        text,
+        setText,
     }
 }

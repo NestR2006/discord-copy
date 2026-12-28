@@ -4,9 +4,12 @@
 
     width: 100%;
     height: calc(100dvh - 2px);
+
     border-top: 2px solid #3f3c3c;
     border-left: 2px solid #3f3c3c;
     border-radius: 10px;
+
+    overflow: hidden;
 }
 
 .group-window {
@@ -95,4 +98,45 @@
 
 .group-channels-sidebar .channels-list .channel-element:hover {
     background-color: #3f3c3c;
+}
+
+.group-window .container {
+    display: flex;
+    flex-direction: row;
+    gap: 0px;
+
+    width: 100%;
+    height: calc(100dvh - 47px);
+}
+
+.group-window .container .layout {
+    width: 80%;
+
+    position: relative;
+}
+
+.group-window .container .messages-container {
+    height: 100%;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+
+    overflow: auto;
+
+    padding: 0;
+}
+
+.group-window .container .messages-container::-webkit-scrollbar {
+    display: none;
+}
+
+.group-window .container .active-users-container {
+    display: flex;
+    flex-direction: column;
+
+    width: 20%;
+
+    background-color: aqua;
 }

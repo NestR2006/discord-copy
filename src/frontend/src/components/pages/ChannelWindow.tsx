@@ -2,11 +2,35 @@ import { useParams } from "react-router-dom";
 import СhannelHeader from "../elements/group-elements/ChannelHeader"
 import { useGroupsActions } from "../../hooks/useGroupsActions";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import type { Message } from "../../types";
+import MessageELement from "../elements/MessageElement";
+import { Gift, Grid3x3, Plus, Smile, Sticker } from "lucide-react";
+import { useRef } from "react";
 
 const GroupWindow = () => {
     const { groupID, channelID } = useParams();
-    const { searchMessageHandler, closeSearchHandler } = useGroupsActions();
+    const {
+        searchMessageHandler,
+        closeSearchHandler,
+        sendMessageHandler,
+        text,
+        setText
+    } = useGroupsActions();
+
+    const textAreaRef = useRef<HTMLTextAreaElement>(null);
+    const parentRef = useRef<HTMLDivElement>(null);
+
+    const TextAreaHandler = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setText(e.target.value);
+
+        const el = textAreaRef.current;
+        const parent = parentRef.current;
+        if (el && parent) {
+            el.style.height = "auto";
+            el.style.height = `${el.scrollHeight}px`;
+            parent.style.height = "auto"
+        }
+    }
 
     const { data } = useQuery({
         queryKey: ["channelHistory", channelID],
@@ -29,12 +53,43 @@ const GroupWindow = () => {
         }
     })
 
-    useEffect(() => {
-        console.log(data);
-    }, [data])
+    const chatHistory = data?.history ?? [];
 
     return <div className="group-window">
         <СhannelHeader channelName={channelID!} onSearchMessage={searchMessageHandler} onCloseSearch={closeSearchHandler} />
+        <div className="container">
+            <div className="layout">
+                <div className="messages-container">
+                    {chatHistory.map((message: Message) => {
+                        return <MessageELement username={message.from}
+                            id={message.id}
+                            message={message.message}
+                            imageLink=""
+                            isChanged={message.is_changed}
+                            canBeChanged={true}
+                            onDeleteMessage={() => { }}
+                            onChangeMessage={() => { }}
+                            isHighlighted={false} />
+                    })}
+                </div>
+                <div className="message-input-field" ref={parentRef}>
+                    <Plus fontSize={18} className="input-field-button" />
+                    <textarea rows={1} placeholder={`Написать`} ref={textAreaRef} className="message-textarea" value={text} onChange={TextAreaHandler} onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            sendMessageHandler(text);
+                        }
+                    }} />
+                    <Gift fontSize={18} className="input-field-button" />
+                    <Sticker fontSize={18} className="input-field-button" />
+                    <Smile fontSize={18} className="input-field-button" />
+                    <Grid3x3 fontSize={18} className="input-field-button" />
+                </div>
+            </div>
+            <div className="active-users-container">
+
+            </div>
+        </div>
     </div>
 }
 
