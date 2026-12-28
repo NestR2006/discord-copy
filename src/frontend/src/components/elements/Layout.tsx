@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import ChatsListSidebar from "../../components/sidebars/GroupsListSidebar";
+import GroupsListSidebar from "../../components/sidebars/GroupsListSidebar";
 import AuthorizationWindow from "../../components/pages/AuthorizationWindow";
 import IncomingCallWidget from "./privateChat-elements/IncomingCallWidget";
 import { useCall } from "../../webrtc/callContext";
@@ -14,12 +14,11 @@ interface LayoutProps {
 function Layout({ data, userIsLoggined, setAuthState }: LayoutProps) {
   const { call } = useCall();
   const { accept, decline } = useCallActions();
-
   return (
     <section id='main-body'>
       {(data || userIsLoggined) ? (
         <>
-          <ChatsListSidebar />
+          <GroupsListSidebar />
           {call.status === "incoming" && call.peerName ? (
             <IncomingCallWidget
               callMembers={[{ username: call.peerName, profilePicture: "" }]}

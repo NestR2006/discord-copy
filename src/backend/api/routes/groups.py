@@ -1,28 +1,37 @@
 from fastapi import APIRouter, Depends
 from ..deps import security
 from ...db.database import groups_collection
+from bson import ObjectId
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
 @router.get("/")
 async def get_groups(token = Depends(security.access_token_required)):
-    groups = groups_collection.find({"participants" : token["sub"]})
-    
-    for group in groups:
-        group["_id"] = ""
-    
-    return {"stutus" : "ok", 
-            "groups" : groups}
+    groups = groups_collection.find({
+        "participants": token.sub
+    })
 
-@router.get("/chanels")
-async def get_group_chanels(group_id: str, token = Depends(security.access_token_required)):
-    group = await groups_collection.find_one({"id" : group_id})
-    chanels = []
+    result = []
+
+    async for group in groups:
+        result.append({
+            "id": str(group["_id"]),
+            "image": group.get("group_image")
+        })
+
+    return {
+        "status": "ok",
+        "groups": result
+    }
+
+@router.get("/channels")
+async def get_group_channels(group_id: str, token = Depends(security.access_token_required)):
+    group = await groups_collection.find_one({"_id" : ObjectId(group_id)})
+    channels = []
     
-    for chat in group["chats"]:
-        chanels.append(chat["chat_name"])
-    
-    print(chanels)
+    for channel in group["channels"]:
+        channels.append(channel["channel_name"])
     
     return {"status" : "ok", 
-            "chanels" : chanels}
+            "channels" : channels,
+            "group_name" : group["group_name"]}

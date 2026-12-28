@@ -88,3 +88,8 @@ export interface callMemberProps {
     username: string;
     profilePicture: string;
 }
+
+export interface GroupProps {
+    id: number;
+    image: string;
+}

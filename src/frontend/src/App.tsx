@@ -170,7 +170,9 @@ function App() {
                   setAuthState(true);
                   queryClient.refetchQueries({ queryKey: ["user"] });
                 }} />}>
-            <Route path='/group-chats/group' element={<GroupWindow groupID="1" groupName="aaaa" />} />
+            <Route path='/group-chats/group/:groupID' element={<GroupWindow />}>
+              <Route path=":channelId"
+            </Route>
             <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
               <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />
               <Route path=':receiverParamUsername' element={<PrivateChatWindow
