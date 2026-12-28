@@ -19,10 +19,22 @@ export const useGroupsActions = () => {
         }
     })
 
+    const searchMessageHandler = () => {
+        return;
+    }
+
+    const closeSearchHandler = () => {
+        return;
+    }
+
     if (data) {
         groupsList.push.apply(groupsList, data.groups);
         console.log(groupsList);
     }
 
-    return { groupsList }
+    return {
+        groupsList,
+        searchMessageHandler,
+        closeSearchHandler,
+    }
 }

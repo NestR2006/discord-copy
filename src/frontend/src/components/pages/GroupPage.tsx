@@ -1,10 +1,10 @@
 import { Outlet, useParams } from "react-router-dom";
-import GroupchannelsSidebar from "../sidebars/GroupChannelsSidebar"
+import GroupChannelsSidebar from "../sidebars/GroupChannelsSidebar"
 import { useQuery } from "@tanstack/react-query"
 
 import "../../styles/GroupWindow.css"
 
-const GroupWindow = () => {
+const GroupPage = () => {
     const { groupID } = useParams();
 
     const { data } = useQuery({
@@ -23,10 +23,10 @@ const GroupWindow = () => {
 
     console.log("DATA:", data);
 
-    return <div className="group-window">
-        <GroupchannelsSidebar channels={data?.channels} groupName={data?.group_name} />
+    return <div className="group-page">
+        <GroupChannelsSidebar channels={data?.channels} groupName={data?.group_name} />
         <Outlet />
     </div>
 }
 
-export default GroupWindow;
+export default GroupPage;

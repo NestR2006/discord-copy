@@ -16,12 +16,14 @@ import AddFriendPage from "./components/pages/AddFriendPage";
 import FriendsList from "./components/elements/friend-elements/FriendsList";
 import FriendsRequests from "./components/pages/FriendsRequests";
 import UserMiniprofile from "./components/elements/UserMiniprofile";
+// import GroupWindow from "./components/pages/GroupWindow";
+import GroupPage from "./components/pages/GroupPage";
 
 import { handleCandidate } from "./webrtc/candidateHandler";
 import { handleAnswer } from "./webrtc/answerHandler";
 import { closePeer, setStateListener } from "./webrtc/peer";
 import { CallContext, idleCall, type CallState } from "./webrtc/callContext";
-import GroupWindow from "./components/pages/GroupWindow";
+import ChannelWindow from "./components/pages/ChannelWindow";
 
 function App() {
   const [userIsLoggined, setAuthState] = useState(false);
@@ -170,8 +172,8 @@ function App() {
                   setAuthState(true);
                   queryClient.refetchQueries({ queryKey: ["user"] });
                 }} />}>
-            <Route path='/group-chats/group/:groupID' element={<GroupWindow />}>
-              <Route path=":channelId"
+            <Route path='/group-chats/group/:groupID' element={<GroupPage />}>
+              <Route path=":channelID" element={<ChannelWindow />} />
             </Route>
             <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
               <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />

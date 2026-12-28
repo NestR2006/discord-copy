@@ -40,7 +40,7 @@ async def search_user(username : str, token= Depends(security.access_token_requi
     return {"status" : "ok", "information" : result}
 
 @router.get("/avatar")
-async def get_users_profile_picture(username, token = Depends(security.access_token_required)):
+async def get_users_profile_picture(username: str, token = Depends(security.access_token_required)):
     user_info = await users_collection.find_one({"username" : username});
     
     if user_info:

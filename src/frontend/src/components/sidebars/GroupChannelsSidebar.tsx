@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 interface GroupChatsList {
     channels: string[];
@@ -6,6 +6,8 @@ interface GroupChatsList {
 }
 
 const GroupchannelsSidebar = ({ channels, groupName }: GroupChatsList) => {
+    const { groupID } = useParams();
+
     return <div className="group-channels-sidebar">
         <div className="header">
             <h4>{groupName}</h4>
@@ -13,7 +15,8 @@ const GroupchannelsSidebar = ({ channels, groupName }: GroupChatsList) => {
 
         <div className="channels-list">
             {(channels ?? []).map((channel) => {
-                return <Link to="/">
+                return <Link to={`/group-chats/group/${groupID}/${channel}`}
+                    className="channel-link">
                     <div className="channel-element">
                         <p>{channel}</p>
                     </div>

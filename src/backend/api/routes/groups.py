@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends
 from ..deps import security
 from ...db.database import groups_collection
 from bson import ObjectId
+from ...schemas.groupSchemas import channelHistorySchema
+
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
@@ -35,3 +37,16 @@ async def get_group_channels(group_id: str, token = Depends(security.access_toke
     return {"status" : "ok", 
             "channels" : channels,
             "group_name" : group["group_name"]}
+    
+@router.post("/channel-history")
+async def get_channel_history(deps: channelHistorySchema, token=Depends(security.access_token_required)):
+    group = await groups_collection.find_one({"_id" : ObjectId(deps.group_id)})
+    
+    history = []
+    
+    for channel in group["channels"]:
+        if channel["channel_name"] == deps.channel_id:
+            history = channel["chat_history"]
+    
+    return {"status" : "ok",
+            "history" : history}
