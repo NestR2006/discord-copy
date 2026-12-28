@@ -13,7 +13,7 @@ import PrivateMessagesPage from './components/pages/PrivateMessagesPage';
 import PrivateChatWindow from './components/pages/PrivateChatWindow';
 import FriendsPage from "./components/pages/FriendsPage";
 import AddFriendPage from "./components/pages/AddFriendPage";
-import FriendsList from "./components/elements/FriendsList";
+import FriendsList from "./components/elements/friend-elements/FriendsList";
 import FriendsRequests from "./components/pages/FriendsRequests";
 import UserMiniprofile from "./components/elements/UserMiniprofile";
 

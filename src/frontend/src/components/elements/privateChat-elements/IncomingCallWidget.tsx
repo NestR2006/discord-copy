@@ -1,9 +1,11 @@
 import { Phone, PhoneOff } from "lucide-react";
-
 import "../../styles/incomingCallWidget.css"
+import type { callMemberProps } from "../../../types";
+
+
 
 interface IncomingCallWidgetProps {
-    callMembers: string[],
+    callMembers: callMemberProps[],
     onDeclineClicked: () => void,
     onAcceptClicked: () => void,
 }

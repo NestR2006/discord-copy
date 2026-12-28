@@ -1,5 +1,5 @@
 import { Users, Gem, ShoppingBag, ClipboardList } from "lucide-react";
-import PrivateChatElement from "../elements/PrivateChatElement";
+import PrivateChatElement from "../elements/privateChat-elements/PrivateChatElement";
 import "../../styles/pm-sidebar.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";

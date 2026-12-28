@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
 import ChatsListSidebar from "../../components/sidebars/GroupsListSidebar";
 import AuthorizationWindow from "../../components/pages/AuthorizationWindow";
-import IncomingCallWidget from "./IncomingCallWidget";
+import IncomingCallWidget from "./privateChat-elements/IncomingCallWidget";
 import { useCall } from "../../webrtc/callContext";
 import { useCallActions } from "../../hooks/useCallActions";
 

@@ -83,3 +83,8 @@ export interface callingStateInfoProps {
   callingState: true | false,
   offer: null,
 }
+
+export interface callMemberProps {
+    username: string;
+    profilePicture: string;
+}

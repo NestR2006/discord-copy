@@ -1,6 +1,6 @@
 import "../../styles/privateMessageElement.css"
 
-import type { PrivateMessageElementProps } from "../../types";
+import type { PrivateMessageElementProps } from "../../../types";
 
 const PrivateChatElement = ({ username, profilePicture, id, onChatSelected, isActive }: PrivateMessageElementProps) => {
     return <div className={`pm-element ${isActive ? "active-chat" : ""}`} onClick={() => onChatSelected(id)}>

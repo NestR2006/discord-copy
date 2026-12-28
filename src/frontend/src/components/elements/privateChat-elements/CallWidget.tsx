@@ -1,14 +1,10 @@
 import "../../styles/CallWidget.css";
 import { useState } from "react";
 import { Video, ScreenShare, PhoneOff, Mic, MicOff } from "lucide-react";
-import { closePeer, sendHangUp, setMuted, getRoomCode, localStream } from "../../webrtc/peer";
-import { useCall, idleCall } from "../../webrtc/callContext";
-import { useIsSpeaking } from "../../hooks/useIsSpeaking";
-
-interface callMemberProps {
-    username: string;
-    profilePicture: string;
-}
+import { closePeer, sendHangUp, setMuted, getRoomCode, localStream } from "../../../webrtc/peer";
+import { useCall, idleCall } from "../../../webrtc/callContext";
+import { useIsSpeaking } from "../../../hooks/useIsSpeaking";
+import type { callMemberProps } from "../../../types";
 
 interface CallWidgetProps {
     caller: callMemberProps;
@@ -41,7 +37,7 @@ const CallWidget = ({ caller, callMembers }: CallWidgetProps) => {
                     style={{ backgroundImage: `url(${caller.profilePicture})` }}
                 >
                     {muted ? <div className="muted-widget">
-                        <MicOff fontSize={8} />
+                        <MicOff fontSize={5} />
                     </div> : null}
                 </div>
                 {callMembers.map((callMember) => {
@@ -50,7 +46,7 @@ const CallWidget = ({ caller, callMembers }: CallWidgetProps) => {
                         style={{ backgroundImage: `url(${callMember.profilePicture})` }}
                     >
                         {mutedUsers.includes(callMember.username) ? <div className="muted-widget">
-                            <MicOff fontSize={8} />
+                            <MicOff fontSize={5} />
                         </div> : null}
                     </div>
                 })}

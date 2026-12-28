@@ -2,10 +2,10 @@ import "../../styles/privateChat.css"
 
 import { Plus, Gift, Sticker, Smile, Grid3x3 } from "lucide-react";
 
-import ChatHeader from "../elements/ChatHeader";
+import ChatHeader from "../elements/privateChat-elements/ChatHeader";
 import MessageELement from "../elements/MessageElement";
 import MessageSearchResultElement from "../elements/MessagesSearchResultElement";
-import CallWidget from "../elements/CallWidget";
+import CallWidget from "../elements/privateChat-elements/CallWidget";
 
 import { useRef, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
