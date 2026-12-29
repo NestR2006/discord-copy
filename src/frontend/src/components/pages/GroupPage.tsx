@@ -21,8 +21,6 @@ const GroupPage = () => {
         }
     })
 
-    console.log("DATA:", data);
-
     return <div className="group-page">
         <GroupChannelsSidebar channels={data?.channels} groupName={data?.group_name} />
         <Outlet />

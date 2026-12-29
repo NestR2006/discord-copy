@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePrivateChatsList } from "./hooks/usePrivateChatsList";
 import { useMessageHandler } from "./hooks/useMessageHandlers";
 import { useFriendRequests } from "./hooks/useFriendRequests";
+import { useGroupsActions } from "./hooks/useGroupsActions";
 
 import Layout from './components/elements/Layout';
 import PrivateMessagesPage from './components/pages/PrivateMessagesPage';
@@ -31,6 +32,7 @@ function App() {
   const { privateChats, sendedMessageHandler, chatsListMutation } = usePrivateChatsList()
   const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = useMessageHandler()
   const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
+  const { receiveMessageHandler, onUserMessageDeletedHandler, onUserMessageChangedHandler } = useGroupsActions()
 
   const [mutedUsers, setMutedUsers] = useState<string[]>([]);
   const [call, setCall,] = useState<CallState>(idleCall);
@@ -133,6 +135,16 @@ function App() {
           closePeer();
           setCall(idleCall);
           break;
+
+        case "NewChannelMessage":
+          receiveMessageHandler(messageInfo);
+          break;
+        case "ChannelMessageChanged":
+          onUserMessageChangedHandler(messageInfo);
+          break;
+        case "ChannelMessageDeleted":
+          onUserMessageDeletedHandler(messageInfo);
+          break;
       }
     };
 
@@ -173,7 +185,7 @@ function App() {
                   queryClient.refetchQueries({ queryKey: ["user"] });
                 }} />}>
             <Route path='/group-chats/group/:groupID' element={<GroupPage />}>
-              <Route path=":channelID" element={<ChannelWindow />} />
+              <Route path=":channelID" element={<ChannelWindow senderUsername={data?.username} />} />
             </Route>
             <Route path='/contacts' element={<PrivateMessagesPage privateChats={privateChats} />} >
               <Route path="" element={<h1 className="start-label">Here is gonna start your history</h1>} />

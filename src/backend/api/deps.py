@@ -23,4 +23,12 @@ rooms: dict[str, dict[str, WebSocket]] = defaultdict(dict)
 notificationsDatabase: dict[str, str] = {}
 
 events_receivers: dict[str, WebSocket] = {}
-events = ["MessageChanged", "MessageDeleted", "NewMessage", "NewChat", "FriendRequest", "WebRTC"]
+events = ["MessageChanged", 
+          "MessageDeleted", 
+          "NewMessage", 
+          "NewChat", 
+          "FriendRequest", 
+          "WebRTC",
+          "NewChannelMessage",
+          "ChannelMessageDeleted",
+          "ChannelMessageChanged"]

@@ -7,14 +7,20 @@ import MessageELement from "../elements/MessageElement";
 import { Gift, Grid3x3, Plus, Smile, Sticker } from "lucide-react";
 import { useRef } from "react";
 
-const GroupWindow = () => {
+interface GroupWindowProps {
+    senderUsername: string;
+}
+
+const GroupWindow = ({ senderUsername }: GroupWindowProps) => {
     const { groupID, channelID } = useParams();
     const {
         searchMessageHandler,
         closeSearchHandler,
         sendMessageHandler,
         text,
-        setText
+        setText,
+        deleteChannelMessageHandler,
+        changeChannelMessageHandler
     } = useGroupsActions();
 
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -67,8 +73,8 @@ const GroupWindow = () => {
                             imageLink=""
                             isChanged={message.is_changed}
                             canBeChanged={true}
-                            onDeleteMessage={() => { }}
-                            onChangeMessage={() => { }}
+                            onDeleteMessage={() => { deleteChannelMessageHandler({ id: message.id, group_id: groupID!, channel_id: channelID! }) }}
+                            onChangeMessage={(messageID: number, newMessage: string) => { changeChannelMessageHandler({ message_id: messageID, group_id: groupID!, channel_id: channelID!, new_message: newMessage }) }}
                             isHighlighted={false} />
                     })}
                 </div>
@@ -77,7 +83,7 @@ const GroupWindow = () => {
                     <textarea rows={1} placeholder={`Написать`} ref={textAreaRef} className="message-textarea" value={text} onChange={TextAreaHandler} onKeyDown={(e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
                             e.preventDefault();
-                            sendMessageHandler(text);
+                            sendMessageHandler(text, groupID!, channelID!, senderUsername);
                         }
                     }} />
                     <Gift fontSize={18} className="input-field-button" />

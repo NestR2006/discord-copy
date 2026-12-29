@@ -93,3 +93,25 @@ export interface GroupProps {
     id: number;
     image: string;
 }
+
+export interface receivedMessageProps {
+    from: string,
+    when: string,
+    message: string,
+    id: string,
+    group_id: string,
+    channel_id: string,
+}
+
+export interface deleteChannelMessageProps {
+    id: number,
+    group_id: string,
+    channel_id: string,
+}
+
+export interface changeChannelMessageProps{
+    group_id: string
+    channel_id: string
+    new_message: string
+    message_id: number
+}
