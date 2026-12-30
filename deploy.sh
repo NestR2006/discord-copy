@@ -8,7 +8,6 @@ FRONTEND_DIR="$ROOT_DIR/src/frontend"
 log() { echo "[$(date '+%H:%M:%S')] $*"; }
 
 log "Backend dependecies"
-cd "$BACKEND_DIR"
 [[ -d venv ]] || python3 -m venv venv
 
 if [[ -f venv/bin/activate ]]; then
@@ -18,6 +17,8 @@ else
 fi
 
 python -m pip install -r requirements.txt
+
+cd "$BACKEND_DIR"
 
 if [[ ! -f .env ]]; then
     cp .env.example .env
