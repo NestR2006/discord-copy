@@ -194,5 +194,4 @@ async def get_active_users(group_id: str, token = Depends(security.access_token_
                 "online": False,
             })
     
-    return {"status" : "ok",
-            "group_members" : group_members}
+    return {"group_members" : group_members}

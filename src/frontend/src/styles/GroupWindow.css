@@ -157,6 +157,7 @@
     border-left: 1px solid #2c2c33;
 }
 
+
 .ms-title {
     margin: 16px 8px 6px;
     font-size: 14px;
@@ -170,6 +171,26 @@
     padding: 5px 8px;
     border-radius: 8px;
     cursor: pointer;
+
+    position: relative;
+}
+
+.ms-item.online::after {
+    content: "";
+
+    position: absolute;
+
+    background-color: rgb(2, 182, 2);
+
+    border-radius: 50%;
+
+    width: 10px;
+    height: 10px;
+
+    top: auto;
+    bottom: 2px;
+    left: 4px;
+    right: auto;
 }
 
 .ms-item img {

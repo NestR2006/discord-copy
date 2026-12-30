@@ -31,4 +31,5 @@ events = ["MessageChanged",
           "WebRTC",
           "NewChannelMessage",
           "ChannelMessageDeleted",
-          "ChannelMessageChanged"]
+          "ChannelMessageChanged",
+          "NotifyStatus"]

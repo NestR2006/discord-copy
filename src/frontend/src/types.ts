@@ -110,8 +110,20 @@ export interface deleteChannelMessageProps {
 }
 
 export interface changeChannelMessageProps{
-    group_id: string
-    channel_id: string
-    new_message: string
-    message_id: number
+    group_id: string,
+    channel_id: string,
+    new_message: string,
+    message_id: number,
+}
+
+export interface notifyStatusProps{
+    username : string,
+    status : boolean,
+    group_id: string,
+}
+
+export interface Member {
+    username: string;
+    profile_picture: string;
+    online: boolean;
 }

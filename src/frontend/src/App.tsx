@@ -32,7 +32,7 @@ function App() {
   const { privateChats, sendedMessageHandler, chatsListMutation } = usePrivateChatsList()
   const { changeMessageHandler, addNewMessageHandler, deleteMessageHandler } = useMessageHandler()
   const { friendsRequests, acceptFriendRequestHandler, declineFriendRequestHandler, addRequest } = useFriendRequests()
-  const { receiveMessageHandler, onUserMessageDeletedHandler, onUserMessageChangedHandler } = useGroupsActions()
+  const { receiveMessageHandler, onUserMessageDeletedHandler, onUserMessageChangedHandler, onNotifyStatus } = useGroupsActions()
 
   const [mutedUsers, setMutedUsers] = useState<string[]>([]);
   const [call, setCall,] = useState<CallState>(idleCall);
@@ -144,6 +144,9 @@ function App() {
           break;
         case "ChannelMessageDeleted":
           onUserMessageDeletedHandler(messageInfo);
+          break;
+        case "NotifyStatus":
+          onNotifyStatus(messageInfo);
           break;
       }
     };

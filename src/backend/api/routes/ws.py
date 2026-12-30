@@ -3,6 +3,7 @@ from ..deps import security, config
 from uuid import uuid4
 from ..deps import security, notifications, messages_transport, notifications, rooms, events_receivers
 from ...db.database import users_collection
+from ..utils import notify_status
 
 router = APIRouter(prefix="/websocket", tags=[])
         
@@ -47,15 +48,18 @@ async def send_event(websocket: WebSocket):
         
     user = await users_collection.find_one({"username": payload.sub})
     if not user:
-        await websocket.close(code=401)
+        await websocket.close(code=1008)
         return
         
     await websocket.accept()
     events_receivers[user["username"]] = websocket
+    await notify_status(username=user["username"], status=True)
         
     try:
         while True:
             await websocket.receive_text()
     except WebSocketDisconnect:
         del events_receivers[user["username"]]
+        await notify_status(username=user["username"], status=False)
+        
         

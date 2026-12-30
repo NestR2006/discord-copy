@@ -5,7 +5,7 @@ interface GroupChatsList {
     groupName: string;
 }
 
-const GroupchannelsSidebar = ({ channels, groupName }: GroupChatsList) => {
+const GroupChannelsSidebar = ({ channels, groupName }: GroupChatsList) => {
     const { groupID } = useParams();
 
     return <div className="group-channels-sidebar">
@@ -26,4 +26,4 @@ const GroupchannelsSidebar = ({ channels, groupName }: GroupChatsList) => {
     </div>
 }
 
-export default GroupchannelsSidebar;
+export default GroupChannelsSidebar;

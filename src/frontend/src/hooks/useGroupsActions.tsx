@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { changeChannelMessageProps, deleteChannelMessageProps, GroupProps, Message, receivedMessageProps } from "../types";
+import type { changeChannelMessageProps, deleteChannelMessageProps, GroupProps, Member, Message, notifyStatusProps, receivedMessageProps } from "../types";
 import { useState } from "react";
 
 interface channelHistoryResponse {
@@ -199,6 +199,21 @@ export const useGroupsActions = () => {
         );
     }
 
+    const onNotifyStatus = (args: notifyStatusProps) => {
+        queryClient.setQueryData<{ group_members: Member[] }>(
+            ["activeUsers", args.group_id],
+            (old) =>
+                old && {
+                    ...old,
+                    group_members: old.group_members.map((m) =>
+                        m.username === args.username
+                            ? { ...m, online: args.status }
+                            : m
+                    ),
+                }
+        );
+    }
+
     if (data) {
         groupsList.push.apply(groupsList, data.groups);
     }
@@ -215,5 +230,6 @@ export const useGroupsActions = () => {
         onUserMessageDeletedHandler,
         changeChannelMessageHandler,
         onUserMessageChangedHandler,
+        onNotifyStatus,
     }
 }
