@@ -6,6 +6,7 @@ import type { Message } from "../../types";
 import MessageELement from "../elements/MessageElement";
 import { Gift, Grid3x3, Plus, Smile, Sticker } from "lucide-react";
 import { useRef } from "react";
+import ChannelMembersSidebar from "../sidebars/ChannelMembersSidebar";
 
 interface GroupWindowProps {
     senderUsername: string;
@@ -92,9 +93,7 @@ const GroupWindow = ({ senderUsername }: GroupWindowProps) => {
                     <Grid3x3 fontSize={18} className="input-field-button" />
                 </div>
             </div>
-            <div className="active-users-container">
-
-            </div>
+            <ChannelMembersSidebar />
         </div>
     </div>
 }

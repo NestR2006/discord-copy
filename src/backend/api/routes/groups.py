@@ -1,7 +1,7 @@
 from uuid import uuid4
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from ..deps import security, events_receivers, events
-from ...db.database import groups_collection
+from ...db.database import groups_collection, users_collection
 from bson import ObjectId
 from ...schemas.groupSchemas import changeChannelMessageSchema, channelHistorySchema, channelMessageSchema, deleteChannelMessageSchema
 
@@ -168,3 +168,31 @@ async def change_channel_message(deps : changeChannelMessageSchema, token = Depe
             })
     
     return {"status" : "ok"}
+
+@router.post("/channel-members")
+async def get_active_users(group_id: str, token = Depends(security.access_token_required)):
+    group = await groups_collection.find_one({"_id" : ObjectId(group_id), "participants" : token.sub})
+    group_members = []
+    
+    if not group:
+        raise HTTPException(status_code=404, detail="Group doesn't exists")
+    
+    for user in group["participants"]:
+        socket = events_receivers.get(user)
+        user_info = await users_collection.find_one({"username" : user})
+        
+        if socket or user == token.sub:
+            group_members.append({
+                "username" : user,
+                "profile_picture" : user_info["profilePicture"],
+                "online": True,
+            })
+        else:
+            group_members.append({
+                "username" : user,
+                "profile_picture" : user_info["profilePicture"],
+                "online": False,
+            })
+    
+    return {"status" : "ok",
+            "group_members" : group_members}

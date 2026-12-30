@@ -58,3 +58,4 @@ async def send_event(websocket: WebSocket):
             await websocket.receive_text()
     except WebSocketDisconnect:
         del events_receivers[user["username"]]
+        
