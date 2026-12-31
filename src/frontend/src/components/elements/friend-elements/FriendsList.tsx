@@ -1,4 +1,3 @@
-// import { Search } from "lucide-react"
 import { useQuery } from "@tanstack/react-query";
 import type { FriendInterface } from "../../../types";
 import FriendElement from "./FriendElement";

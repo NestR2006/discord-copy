@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Message } from "../../types";
 import MessageELement from "../elements/MessageElement";
 import { Gift, Grid3x3, Plus, Smile, Sticker } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import ChannelMembersSidebar from "../sidebars/ChannelMembersSidebar";
 
 interface GroupWindowProps {
@@ -14,6 +14,7 @@ interface GroupWindowProps {
 
 const GroupWindow = ({ senderUsername }: GroupWindowProps) => {
     const { groupID, channelID } = useParams();
+    const [membersVisibility, setVisibility] = useState(true);
     const {
         searchMessageHandler,
         closeSearchHandler,
@@ -60,10 +61,17 @@ const GroupWindow = ({ senderUsername }: GroupWindowProps) => {
         }
     })
 
+    const onMembersSidebarVisibilityChangedHandler = (visibility: boolean) => {
+        setVisibility(visibility);
+    }
+
     const chatHistory = data?.history ?? [];
 
     return <div className="group-window">
-        <СhannelHeader channelName={channelID!} onSearchMessage={searchMessageHandler} onCloseSearch={closeSearchHandler} />
+        <СhannelHeader channelName={channelID!}
+            onSearchMessage={searchMessageHandler}
+            onCloseSearch={closeSearchHandler}
+            onVisibilityChanged={onMembersSidebarVisibilityChangedHandler} />
         <div className="container">
             <div className="layout">
                 <div className="messages-container">
@@ -93,7 +101,10 @@ const GroupWindow = ({ senderUsername }: GroupWindowProps) => {
                     <Grid3x3 fontSize={18} className="input-field-button" />
                 </div>
             </div>
-            <ChannelMembersSidebar />
+            {membersVisibility ?
+                <ChannelMembersSidebar /> :
+                undefined
+            }
         </div>
     </div>
 }

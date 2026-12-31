@@ -1,5 +1,7 @@
 import { NavLink, useParams } from "react-router-dom";
 import "../../styles/GroupWindow.css"
+import { useState } from "react";
+import ServerActionsMenu from "../elements/group-elements/ServerActionsMenu";
 
 interface GroupChatsList {
     channels: string[];
@@ -8,9 +10,10 @@ interface GroupChatsList {
 
 const GroupChannelsSidebar = ({ channels, groupName }: GroupChatsList) => {
     const { groupID } = useParams();
+    const [showOptionsState, setState] = useState(false);
 
     return <div className="group-channels-sidebar">
-        <button type="button" className="header">
+        <button type="button" className="header" onClick={() => setState((prev) => !prev)}>
             <h4>{groupName}</h4>
             <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
         </button>
@@ -49,6 +52,10 @@ const GroupChannelsSidebar = ({ channels, groupName }: GroupChatsList) => {
                 <button type="button" className="category-add" title="Create Channel">+</button>
             </div>*/}
         </div>
+        {showOptionsState ?
+            <ServerActionsMenu
+                onAction={() => { }} /> :
+            undefined}
     </div>
 }
 
